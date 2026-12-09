@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="src/VKMasale.Core/VKMasale.Core.csproj" />
+  <Project Path="src/VKMasale.Data/VKMasale.Data.csproj" />
+  <Project Path="src/VKMasale.Web/VKMasale.Web.csproj" />
+</Solution>

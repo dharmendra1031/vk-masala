@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UserSecretsId>VKMasale-Web-Development</UserSecretsId>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../VKMasale.Core/VKMasale.Core.csproj" />
+    <ProjectReference Include="../VKMasale.Data/VKMasale.Data.csproj" />
+  </ItemGroup>
+</Project>
