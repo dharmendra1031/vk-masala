@@ -1,0 +1,114 @@
+using System.Data;
+using Microsoft.Data.SqlClient;
+
+namespace VKMasale.Data;
+
+public sealed record LoginUser(int Id, string Username, string DisplayName, string PasswordHash,
+    bool IsActive, int FailedAttempts, DateTime? LockedUntilUtc, Guid SecurityStamp, bool IsSuperAdmin);
+
+public sealed class UserStore(SqlConnectionFactory factory)
+{
+    public async Task<bool> BootstrapAsync(string username, string hash, CancellationToken ct = default)
+    {
+        await using var db = factory.CreateConnection();
+        await db.OpenAsync(ct);
+        await using var tx = (SqlTransaction)await db.BeginTransactionAsync(IsolationLevel.Serializable,ct);
+        await using var cmd = db.CreateCommand();
+        cmd.Transaction=tx;
+        cmd.CommandText="""
+            IF EXISTS (SELECT 1 FROM dbo.Users WITH (UPDLOCK,HOLDLOCK))
+                SELECT CAST(0 AS int);
+            ELSE
+            BEGIN
+                INSERT dbo.Users(Username,NormalizedUsername,DisplayName,PasswordHash)
+                    VALUES(@name,@normalized,N'Super Admin',@hash);
+                DECLARE @id int=CONVERT(int,SCOPE_IDENTITY());
+                INSERT dbo.UserRoles(UserId,RoleId) SELECT @id,Id FROM dbo.Roles WHERE Name=N'SuperAdmin';
+                IF @@ROWCOUNT<>1 THROW 50003,'SuperAdmin role missing.',1;
+                SELECT CAST(1 AS int);
+            END;
+            """;
+        cmd.Parameters.Add("@name",SqlDbType.NVarChar,80).Value=username;
+        cmd.Parameters.Add("@normalized",SqlDbType.NVarChar,80).Value=username.ToUpperInvariant();
+        cmd.Parameters.Add("@hash",SqlDbType.NVarChar,512).Value=hash;
+        var result=(int?)await cmd.ExecuteScalarAsync(ct)==1;
+        await tx.CommitAsync(ct);
+        return result;
+    }
+
+    public async Task<LoginUser?> LoginAsync(string normalized, Func<LoginUser?,bool> verify, CancellationToken ct)
+    {
+        await using var db=factory.CreateConnection();
+        await db.OpenAsync(ct);
+        await using var tx=(SqlTransaction)await db.BeginTransactionAsync(ct);
+        await using var cmd=db.CreateCommand();
+        cmd.Transaction=tx;
+        cmd.CommandText="""
+            SELECT u.Id,u.Username,u.DisplayName,u.PasswordHash,u.IsActive,u.FailedAttempts,
+                u.LockedUntilUtc,u.SecurityStamp,
+                CAST(CASE WHEN EXISTS(SELECT 1 FROM dbo.UserRoles ur JOIN dbo.Roles r ON r.Id=ur.RoleId
+                    WHERE ur.UserId=u.Id AND r.Name=N'SuperAdmin') THEN 1 ELSE 0 END AS bit)
+            FROM dbo.Users u WITH (UPDLOCK,ROWLOCK) WHERE u.NormalizedUsername=@normalized
+            """;
+        cmd.Parameters.Add("@normalized",SqlDbType.NVarChar,80).Value=normalized;
+        LoginUser? user=null;
+        await using(var r=await cmd.ExecuteReaderAsync(ct))
+        {
+            if(await r.ReadAsync(ct))
+                user=new(r.GetInt32(0),r.GetString(1),r.GetString(2),r.GetString(3),r.GetBoolean(4),
+                    r.GetInt32(5),r.IsDBNull(6)?null:r.GetDateTime(6),r.GetGuid(7),r.GetBoolean(8));
+        }
+        var now=DateTime.UtcNow;
+        var valid=verify(user);
+        if(user is null || !user.IsActive || !user.IsSuperAdmin || user.LockedUntilUtc>now)
+        {
+            await tx.CommitAsync(ct);
+            return null;
+        }
+        cmd.Parameters.Clear();
+        cmd.Parameters.Add("@id",SqlDbType.Int).Value=user.Id;
+        if(!valid)
+        {
+            var failures=user.LockedUntilUtc.HasValue ? 1 : Math.Min(5,user.FailedAttempts+1);
+            cmd.CommandText="UPDATE dbo.Users SET FailedAttempts=@failures,LockedUntilUtc=@locked WHERE Id=@id";
+            cmd.Parameters.Add("@failures",SqlDbType.Int).Value=failures;
+            cmd.Parameters.Add("@locked",SqlDbType.DateTime2).Value=failures>=5 ? now.AddMinutes(15) : (object)DBNull.Value;
+            await cmd.ExecuteNonQueryAsync(ct);
+            await tx.CommitAsync(ct);
+            return null;
+        }
+        // One active admin session per account until device/session management is implemented.
+        var stamp=Guid.NewGuid();
+        cmd.CommandText="UPDATE dbo.Users SET FailedAttempts=0,LockedUntilUtc=NULL,LastLoginUtc=SYSUTCDATETIME(),SecurityStamp=@stamp WHERE Id=@id";
+        cmd.Parameters.Add("@stamp",SqlDbType.UniqueIdentifier).Value=stamp;
+        await cmd.ExecuteNonQueryAsync(ct);
+        await tx.CommitAsync(ct);
+        return user with { SecurityStamp=stamp };
+    }
+
+    public async Task<bool> IsSessionValidAsync(int id,Guid stamp,CancellationToken ct)
+    {
+        await using var db=factory.CreateConnection();
+        await db.OpenAsync(ct);
+        await using var cmd=db.CreateCommand();
+        cmd.CommandText="""
+            SELECT COUNT(*) FROM dbo.Users u WHERE u.Id=@id AND u.SecurityStamp=@stamp AND u.IsActive=1
+                AND EXISTS(SELECT 1 FROM dbo.UserRoles ur JOIN dbo.Roles r ON r.Id=ur.RoleId
+                    WHERE ur.UserId=u.Id AND r.Name=N'SuperAdmin')
+            """;
+        cmd.Parameters.Add("@id",SqlDbType.Int).Value=id;
+        cmd.Parameters.Add("@stamp",SqlDbType.UniqueIdentifier).Value=stamp;
+        return (int?)await cmd.ExecuteScalarAsync(ct)==1;
+    }
+
+    public async Task RevokeAsync(int id,Guid stamp,CancellationToken ct)
+    {
+        await using var db=factory.CreateConnection();
+        await db.OpenAsync(ct);
+        await using var cmd=db.CreateCommand();
+        cmd.CommandText="UPDATE dbo.Users SET SecurityStamp=NEWID() WHERE Id=@id AND SecurityStamp=@stamp";
+        cmd.Parameters.Add("@id",SqlDbType.Int).Value=id;
+        cmd.Parameters.Add("@stamp",SqlDbType.UniqueIdentifier).Value=stamp;
+        await cmd.ExecuteNonQueryAsync(ct);
+    }
+}

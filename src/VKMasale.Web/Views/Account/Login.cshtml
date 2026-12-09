@@ -1,0 +1,27 @@
+@model VKMasale.Web.Models.LoginInput
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Admin Login | VK Masale</title>
+    <link rel="stylesheet" href="/css/admin.css" />
+</head>
+<body class="login-body">
+    <main class="panel login-panel">
+        <div class="login-brand"><span class="brand-mark" aria-hidden="true">VK</span><strong>VK Masale</strong></div>
+        <h1>Admin login</h1>
+        <p class="muted">Sign in to your administration workspace.</p>
+        <form method="post" action="/admin/login" class="login-form">
+            @Html.AntiForgeryToken()
+            <div asp-validation-summary="All" class="form-errors" role="alert"></div>
+            <div class="form-grid">
+                <div><label asp-for="Username">Username</label><input asp-for="Username" autocomplete="username" maxlength="80" required /></div>
+                <div><label asp-for="Password">Password</label><input asp-for="Password" type="password" autocomplete="current-password" maxlength="128" required /></div>
+            </div>
+            <button class="primary-button" type="submit">Sign in</button>
+        </form>
+    </main>
+</body>
+</html>

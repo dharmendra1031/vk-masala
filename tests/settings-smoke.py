@@ -1,4 +1,4 @@
-import html, http.cookiejar, re, urllib.error, urllib.parse, urllib.request, base64
+import os, html, http.cookiejar, re, urllib.error, urllib.parse, urllib.request, base64
 url = "http://127.0.0.1:5082/admin/settings"
 opener = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()))
 def get():
@@ -18,6 +18,12 @@ def post(fields, image=None):
         req=urllib.request.Request(url,data=body,headers={"Content-Type":f"multipart/form-data; boundary={boundary}"})
     with opener.open(req) as response:
         return response.read().decode()
+with opener.open("http://127.0.0.1:5082/admin/login") as response:
+    login_page=response.read().decode()
+with opener.open("http://127.0.0.1:5082/admin/login",data=urllib.parse.urlencode({
+    "Username":os.environ["VK_BOOTSTRAP_USERNAME"],"Password":os.environ["VK_BOOTSTRAP_PASSWORD"],
+    "__RequestVerificationToken":token(login_page)}).encode()) as response:
+    assert 'aria-label="Admin navigation"' in response.read().decode()
 page=get()
 assert "VK Masale" in page and 'name="CompanyName"' in page
 fields={"CompanyName":"VK Test Company","Address":"Test address","GstNumber":"","ContactNumber":"9876543210","Email":"test@example.invalid","DefaultLanguage":"hi","DateFormat":"dd/MM/yyyy","FinancialYearStartMonth":"4","__RequestVerificationToken":token(page)}

@@ -10,7 +10,7 @@ for attempt in $(seq 1 30); do
   sleep 1
 done
 test "$ready" = 1
-test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:5080/admin/settings)" = 404
+test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:5080/admin/settings)" = 302
 ready=0
 for attempt in $(seq 1 20); do
   if dotnet "$app" --check-db; then ready=1; break; fi

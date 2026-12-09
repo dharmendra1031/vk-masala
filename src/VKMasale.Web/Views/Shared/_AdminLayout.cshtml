@@ -24,7 +24,7 @@
         <div class="workspace">
             <header class="topbar">
                 <span class="workspace-label">Admin workspace</span>
-                <span class="preview-label">Development preview</span>
+                <div class="account-actions"><span>@User.Identity?.Name</span><form method="post" action="/admin/logout">@Html.AntiForgeryToken()<button class="logout-button" type="submit">Sign out</button></form></div>
             </header>
             <main id="main-content" class="content" tabindex="-1">
                 @RenderBody()

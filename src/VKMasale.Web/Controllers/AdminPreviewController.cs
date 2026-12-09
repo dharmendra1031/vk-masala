@@ -1,8 +1,10 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace VKMasale.Web.Controllers;
 
-public sealed class AdminPreviewController(IWebHostEnvironment environment) : Controller
+[Authorize(Roles="SuperAdmin")]
+public sealed class AdminPreviewController : Controller
 {
-    public IActionResult Index() => environment.IsDevelopment() ? View() : NotFound();
+    public IActionResult Index() => View();
 }

@@ -1,17 +1,18 @@
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
 using VKMasale.Core;
 using VKMasale.Data;
 
 namespace VKMasale.Web.Controllers;
 
-public sealed class SettingsController(IWebHostEnvironment environment, IServiceProvider services, ILogger<SettingsController> logger) : Controller
+[Authorize(Roles="SuperAdmin")]
+public sealed class SettingsController( IServiceProvider services, ILogger<SettingsController> logger) : Controller
 {
     private CompanySettingsStore? Store => services.GetService<CompanySettingsStore>();
 
     [HttpGet]
     public async Task<IActionResult> Index(CancellationToken ct)
     {
-        if (!environment.IsDevelopment()) return NotFound();
         if (Store is not { } store) return StatusCode(503,"Database is not configured.");
         try
         {
@@ -29,7 +30,6 @@ public sealed class SettingsController(IWebHostEnvironment environment, IService
     [HttpPost, ValidateAntiForgeryToken, RequestSizeLimit(2_097_152)]
     public async Task<IActionResult> Index(CompanySettings model, IFormFile? logoFile, bool removeLogo, CancellationToken ct)
     {
-        if (!environment.IsDevelopment()) return NotFound();
         if (Store is not { } store) return StatusCode(503,"Database is not configured.");
         byte[]? bytes = null;
         string? type = null;

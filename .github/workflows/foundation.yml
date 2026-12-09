@@ -31,7 +31,7 @@ jobs:
         run: bash tests/foundation-smoke.sh
       - name: Admin layout and access checks
         run: bash tests/admin-layout-smoke.sh
-      - name: Company settings database and HTTP checks
+      - name: Company settings and authentication database and HTTP checks
         env:
           SQL_CONTAINER: ${{ job.services.sql.id }}
           ConnectionStrings__VKMasaleDb: 'Server=127.0.0.1,1433;Database=VKMasaleTest;User ID=sa;Password=Local_CI_Only!4839;Encrypt=True;TrustServerCertificate=True;Connect Timeout=3;'
@@ -42,4 +42,13 @@ jobs:
           for run in 1 2; do
             docker exec -i "$SQL_CONTAINER" "$sqlcmd" -S localhost -U sa -P 'Local_CI_Only!4839' -C -b -d VKMasaleTest < database/001-company-settings.sql
           done
+          for run in 1 2; do
+            docker exec -i "$SQL_CONTAINER" "$sqlcmd" -S localhost -U sa -P 'Local_CI_Only!4839' -C -b -d VKMasaleTest < database/002-authentication.sql
+          done
+          export VK_BOOTSTRAP_USERNAME=ci_admin
+          export VK_BOOTSTRAP_PASSWORD="$(openssl rand -hex 24)"
+          echo "::add-mask::$VK_BOOTSTRAP_PASSWORD"
+          app=src/VKMasale.Web/bin/Release/net10.0/VKMasale.Web.dll
+          dotnet "$app" --bootstrap-admin
+          if dotnet "$app" --bootstrap-admin; then echo "Duplicate bootstrap allowed"; exit 1; fi
           bash tests/settings-smoke.sh
