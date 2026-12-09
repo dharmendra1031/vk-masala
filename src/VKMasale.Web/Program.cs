@@ -6,6 +6,7 @@ var connectionString = builder.Configuration.GetConnectionString("VKMasaleDb");
 if (!string.IsNullOrWhiteSpace(connectionString))
 {
     builder.Services.AddSingleton(new SqlConnectionFactory(connectionString));
+    builder.Services.AddScoped<CompanySettingsStore>();
 }
 
 if (checkDatabase)
@@ -40,6 +41,8 @@ app.UseStaticFiles();
 app.MapControllers();
 if (app.Environment.IsDevelopment())
 {
+    app.MapControllerRoute("admin-settings", "admin/settings",
+        new { controller = "Settings", action = "Index" });
     app.MapControllerRoute("admin-layout-preview", "admin/preview",
         new { controller = "AdminPreview", action = "Index" });
 }

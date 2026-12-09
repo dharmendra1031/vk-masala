@@ -1,4 +1,3 @@
 # SQL Server
 
-F001 provides connection infrastructure only. No business tables are created in this feature.
-Add numbered SQL scripts with each feature after its schema review. Never store production credentials in Git.
+Run numbered SQL scripts in order against the configured VKMasale database. F003 introduces two singleton settings tables. Never store production credentials in Git.

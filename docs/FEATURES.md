@@ -1,12 +1,12 @@
 # Feature tracker — V2.0
 
-F001 passed Foundation CI run 48246156595. F002 is implemented pending CI verification. Completed: 1/63.
+F001 and F002 passed CI runs 48246156595 and 48246470222. F003 is implemented pending CI. Completed: 2/63.
 
 | ID | Feature | Status |
 |---|---|---|
 | F001 | Project & Database Foundation | Complete |
-| F002 | Common Admin UI Layout | Pending CI |
-| F003 | Company & General Settings | Pending |
+| F002 | Common Admin UI Layout | Complete |
+| F003 | Company & General Settings | Pending CI |
 | F004 | Authentication & Login | Pending |
 | F005 | User Management | Pending |
 | F006 | Role Management | Pending |

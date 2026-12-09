@@ -20,7 +20,7 @@ grep -q 'Development preview' /tmp/vk-layout.html
 grep -q 'aria-label="Admin navigation"' /tmp/vk-layout.html
 grep -q 'id="main-content"' /tmp/vk-layout.html
 curl --fail --silent http://127.0.0.1:5081/css/admin.css | grep -q 'admin-shell'
-test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:5081/admin/settings)" = 404
+test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:5081/admin/settings)" = 503
 stop
 start Production
 test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:5081/admin/preview)" = 404

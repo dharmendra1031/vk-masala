@@ -13,9 +13,9 @@
             <div class="brand"><span class="brand-mark" aria-hidden="true">VK</span><span>VK Masale<small>Administration</small></span></div>
             <nav aria-label="Admin navigation">
                 <p class="nav-heading">WORKSPACE</p>
-                <a class="nav-active" href="/admin/preview" aria-current="page">Dashboard</a>
+                <a class="@(ViewData["Title"] as string == "Dashboard" ? "nav-active" : "nav-link")" href="/admin/preview" aria-current="@(ViewData["Title"] as string == "Dashboard" ? "page" : null)">Dashboard</a>
                 <p class="nav-heading">ADMINISTRATION</p>
-                <span class="nav-pending" aria-disabled="true">Settings <small>Planned</small></span>
+                <a class="@(ViewData["Title"] as string == "Settings" ? "nav-active" : "nav-link")" href="/admin/settings" aria-current="@(ViewData["Title"] as string == "Settings" ? "page" : null)">Settings</a>
                 <span class="nav-pending" aria-disabled="true">Users <small>Planned</small></span>
                 <span class="nav-pending" aria-disabled="true">Roles &amp; permissions <small>Planned</small></span>
                 <span class="nav-pending" aria-disabled="true">Audit log <small>Planned</small></span>

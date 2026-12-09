@@ -1,0 +1,51 @@
+@model VKMasale.Core.CompanySettings
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Settings";
+}
+<div class="page-heading"><p class="eyebrow">Administration / Settings</p><h1>Settings</h1><p class="muted">Manage company information and general preferences.</p></div>
+@if (TempData["Saved"] is string message)
+{
+    <p class="form-success" role="status">@message</p>
+}
+<form method="post" action="/admin/settings" enctype="multipart/form-data">
+    @Html.AntiForgeryToken()
+    <div asp-validation-summary="All" class="form-errors" role="alert"></div>
+    <section class="panel settings-panel">
+        <h2>Company information</h2>
+        <div class="form-grid">
+            <div><label asp-for="CompanyName">Company name *</label><input asp-for="CompanyName" maxlength="150" required /></div>
+            <div><label asp-for="GstNumber">GSTIN</label><input asp-for="GstNumber" maxlength="15" /></div>
+            <div><label asp-for="ContactNumber">Contact number</label><input asp-for="ContactNumber" type="tel" maxlength="25" /></div>
+            <div><label asp-for="Email">Email</label><input asp-for="Email" type="email" maxlength="254" /></div>
+            <div class="form-wide"><label asp-for="Address">Company address</label><textarea asp-for="Address" rows="3" maxlength="500"></textarea></div>
+            <div class="form-wide">
+                <label for="logoFile">Company logo</label>
+                @if (ViewData["Logo"] is string logo)
+                {
+                    <img class="company-logo" src="@logo" alt="Saved company logo" />
+                    <label class="check-label"><input type="checkbox" name="removeLogo" value="true" /> Remove current logo</label>
+                }
+                <input type="file" id="logoFile" name="logoFile" accept="image/png,image/jpeg" />
+                <p class="muted">PNG or JPEG, up to 1 MB.</p>
+            </div>
+        </div>
+    </section>
+    <section class="panel settings-panel">
+        <h2>General preferences</h2>
+        <div class="form-grid">
+            <div><label asp-for="DefaultLanguage">Default language</label><select asp-for="DefaultLanguage"><option value="en">English</option><option value="hi">Hindi (हिन्दी)</option></select></div>
+            <div><label for="currency">Currency</label><input id="currency" value="INR (₹)" readonly /></div>
+            <div><label asp-for="DateFormat">Date format</label><select asp-for="DateFormat"><option>dd-MM-yyyy</option><option>dd/MM/yyyy</option><option>yyyy-MM-dd</option></select></div>
+            <div><label asp-for="FinancialYearStartMonth">Financial year starts</label><select asp-for="FinancialYearStartMonth">
+                @for (var m=1;m<=12;m++)
+                {
+                    <option value="@m">@System.Globalization.CultureInfo.InvariantCulture.DateTimeFormat.GetMonthName(m)</option>
+                }
+            </select></div>
+        </div>
+        <p class="muted">Preferences are saved now; localization and report formatting will be applied as those features are developed.</p>
+    </section>
+    <div class="form-actions"><button type="submit" class="primary-button">Save settings</button></div>
+</form>

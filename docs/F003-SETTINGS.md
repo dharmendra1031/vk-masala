@@ -1,0 +1,5 @@
+# F003 — Company & General Settings
+
+Two singleton tables follow the agreed administrative schema. Run database/001-company-settings.sql on the configured VKMasale database (not master). The script is transactional and rerunnable. Defaults: VK Masale, INR, English, dd-MM-yyyy and April. Contact details are initially empty. Logo bytes are stored in SQL Server; the development screen accepts PNG/JPEG signatures, maximum 1 MB, with upload and removal. Full image decoding/re-encoding is not implemented; revisit before public uploads. GSTIN is format-checked only, not verified with GST services.
+
+Settings are available only in Development, which must not be exposed publicly. Production routes remain unavailable until F004 authentication and subsequent authorization. No real company details have been assumed. Language, date format and financial year are persisted preferences, not global localization or report logic yet. Currency is INR for this India-focused business. No security settings or other modules are implemented here.

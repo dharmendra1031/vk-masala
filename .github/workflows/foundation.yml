@@ -31,3 +31,15 @@ jobs:
         run: bash tests/foundation-smoke.sh
       - name: Admin layout and access checks
         run: bash tests/admin-layout-smoke.sh
+      - name: Company settings database and HTTP checks
+        env:
+          SQL_CONTAINER: ${{ job.services.sql.id }}
+          ConnectionStrings__VKMasaleDb: 'Server=127.0.0.1,1433;Database=VKMasaleTest;User ID=sa;Password=Local_CI_Only!4839;Encrypt=True;TrustServerCertificate=True;Connect Timeout=3;'
+        run: |
+          docker exec "$SQL_CONTAINER" sh -c 'test -x /opt/mssql-tools18/bin/sqlcmd && echo /opt/mssql-tools18/bin/sqlcmd || echo /opt/mssql-tools/bin/sqlcmd' > /tmp/vk-sqlcmd
+          sqlcmd=$(cat /tmp/vk-sqlcmd)
+          docker exec "$SQL_CONTAINER" "$sqlcmd" -S localhost -U sa -P 'Local_CI_Only!4839' -C -b -Q 'CREATE DATABASE VKMasaleTest'
+          for run in 1 2; do
+            docker exec -i "$SQL_CONTAINER" "$sqlcmd" -S localhost -U sa -P 'Local_CI_Only!4839' -C -b -d VKMasaleTest < database/001-company-settings.sql
+          done
+          bash tests/settings-smoke.sh

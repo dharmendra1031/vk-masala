@@ -1,0 +1,42 @@
+import html, http.cookiejar, re, urllib.error, urllib.parse, urllib.request, base64
+url = "http://127.0.0.1:5082/admin/settings"
+opener = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()))
+def get():
+    with opener.open(url) as response:
+        return response.read().decode()
+def token(page):
+    return html.unescape(re.search(r'name="__RequestVerificationToken"[^>]*value="([^"]+)"',page).group(1))
+def post(fields, image=None):
+    if image is None:
+        req=urllib.request.Request(url, data=urllib.parse.urlencode(fields).encode())
+    else:
+        boundary="vkTestBoundary"
+        body=b""
+        for k,v in fields.items():
+            body+=f'--{boundary}\r\nContent-Disposition: form-data; name="{k}"\r\n\r\n{v}\r\n'.encode()
+        body+=f'--{boundary}\r\nContent-Disposition: form-data; name="logoFile"; filename="logo.png"\r\nContent-Type: image/png\r\n\r\n'.encode()+image+f'\r\n--{boundary}--\r\n'.encode()
+        req=urllib.request.Request(url,data=body,headers={"Content-Type":f"multipart/form-data; boundary={boundary}"})
+    with opener.open(req) as response:
+        return response.read().decode()
+page=get()
+assert "VK Masale" in page and 'name="CompanyName"' in page
+fields={"CompanyName":"VK Test Company","Address":"Test address","GstNumber":"","ContactNumber":"9876543210","Email":"test@example.invalid","DefaultLanguage":"hi","DateFormat":"dd/MM/yyyy","FinancialYearStartMonth":"4","__RequestVerificationToken":token(page)}
+try:
+    post({k:v for k,v in fields.items() if k!="__RequestVerificationToken"})
+    raise AssertionError("CSRF protection failed")
+except urllib.error.HTTPError as e:
+    assert e.code==400
+assert "Settings saved successfully." in post(fields)
+page=get()
+assert 'value="VK Test Company"' in page and re.search(r'<option[^>]*value="hi"[^>]*selected',page)
+fields["__RequestVerificationToken"]=token(page)
+assert "field is required" in post({**fields,"CompanyName":""}).lower()
+assert "VK Test Company" in get()
+assert "Upload a PNG or JPEG image." in post(fields,b"invalid image")
+png=base64.b64decode("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aY9sAAAAASUVORK5CYII=")
+assert "Settings saved successfully." in post(fields,png)
+page=get()
+assert "data:image/png;base64," in page
+assert "Settings saved successfully." in post({**fields,"__RequestVerificationToken":token(page),"removeLogo":"true"})
+assert "data:image/png;base64," not in get()
+print("F003 settings persistence, validation, CSRF and logo checks passed.")
