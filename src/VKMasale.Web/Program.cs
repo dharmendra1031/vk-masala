@@ -36,6 +36,12 @@ var app = builder.Build();
 // Only a minimal liveness route is public. Settings and admin routes are not implemented yet.
 app.MapGet("/health", () => Results.Ok(new { status = "ok" }));
 app.MapGet("/", () => Results.Text("VK Masale — development foundation"));
+app.UseStaticFiles();
 app.MapControllers();
+if (app.Environment.IsDevelopment())
+{
+    app.MapControllerRoute("admin-layout-preview", "admin/preview",
+        new { controller = "AdminPreview", action = "Index" });
+}
 await app.RunAsync();
 return 0;

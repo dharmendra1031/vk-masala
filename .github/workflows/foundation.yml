@@ -29,3 +29,5 @@ jobs:
           ASPNETCORE_ENVIRONMENT: Production
           ConnectionStrings__VKMasaleDb: 'Server=127.0.0.1,1433;Database=master;User ID=sa;Password=Local_CI_Only!4839;Encrypt=True;TrustServerCertificate=True;Connect Timeout=3;'
         run: bash tests/foundation-smoke.sh
+      - name: Admin layout and access checks
+        run: bash tests/admin-layout-smoke.sh

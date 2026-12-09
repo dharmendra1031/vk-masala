@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@ViewData["Title"] | VK Masale</title>
+    <link rel="stylesheet" href="/css/admin.css" />
+</head>
+<body>
+    <a class="skip-link" href="#main-content">Skip to content</a>
+    <div class="admin-shell">
+        <aside class="sidebar">
+            <div class="brand"><span class="brand-mark" aria-hidden="true">VK</span><span>VK Masale<small>Administration</small></span></div>
+            <nav aria-label="Admin navigation">
+                <p class="nav-heading">WORKSPACE</p>
+                <a class="nav-active" href="/admin/preview" aria-current="page">Dashboard</a>
+                <p class="nav-heading">ADMINISTRATION</p>
+                <span class="nav-pending" aria-disabled="true">Settings <small>Planned</small></span>
+                <span class="nav-pending" aria-disabled="true">Users <small>Planned</small></span>
+                <span class="nav-pending" aria-disabled="true">Roles &amp; permissions <small>Planned</small></span>
+                <span class="nav-pending" aria-disabled="true">Audit log <small>Planned</small></span>
+            </nav>
+        </aside>
+        <div class="workspace">
+            <header class="topbar">
+                <span class="workspace-label">Admin workspace</span>
+                <span class="preview-label">Development preview</span>
+            </header>
+            <main id="main-content" class="content" tabindex="-1">
+                @RenderBody()
+            </main>
+            <footer class="footer">VK Masale · Business management system</footer>
+        </div>
+    </div>
+</body>
+</html>
