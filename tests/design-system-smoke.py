@@ -15,6 +15,8 @@ for foreground,background in [("--text","--surface"),("--muted","--background"),
     ratio=contrast(tokens[foreground],tokens[background])
     assert ratio>=4.5,(foreground,background,ratio)
 assert contrast(tokens["--control-border"],tokens["--surface"])>=3
+for foreground,background in [("#334155","#f1f5f9"),("#334155","#ffffff"),("#e2e8f0",tokens["--nav"]),("#dbe4f0",tokens["--nav"]),("#0f172a",tokens["--background"])]:
+    assert contrast(foreground,background)>=4.5,(foreground,background)
 for selector in ["action-button","action-edit","action-permission","action-reset","action-activate","action-destructive"]:
     rule=re.search(r"\."+selector+r"\s*\{([^}]+)\}",css).group(1)
     background=re.search(r"\bbackground:\s*(#[0-9a-f]{6})\s*;",rule).group(1)

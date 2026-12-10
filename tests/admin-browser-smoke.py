@@ -59,6 +59,8 @@ with sync_playwright() as pw:
     row=page.locator(".action-buttons").first
     expect(row.locator(".action-button")).to_have_count(4)
     assert row.locator(".action-button").first.bounding_box()["height"]>=32
+    for selector,size in [("body","15px"),("h1","26px"),("#search","15px"),("label[for='search']","14px"),(".user-table th","14px"),(".user-table td","15px"),(".action-button","14px"),(".activity-status","13px"),(".footer","13px"),(".nav-heading","12px")]:
+        expect(page.locator(selector).first).to_have_css("font-size",size)
     for button in row.locator(".action-button").all():
         expect(button).to_have_css("color","rgb(255, 255, 255)")
     expect(row.locator(".action-edit")).to_have_css("background-color","rgb(29, 78, 216)")
