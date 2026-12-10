@@ -14,11 +14,15 @@
             <nav aria-label="Admin navigation">
                 <p class="nav-heading">WORKSPACE</p>
                 <a class="@(ViewData["Title"] as string == "Dashboard" ? "nav-active" : "nav-link")" href="/admin/preview" aria-current="@(ViewData["Title"] as string == "Dashboard" ? "page" : null)">Dashboard</a>
+                @if(User.IsInRole("SuperAdmin"))
+                {
                 <p class="nav-heading">ADMINISTRATION</p>
                 <a class="@(ViewData["Title"] as string == "Settings" ? "nav-active" : "nav-link")" href="/admin/settings" aria-current="@(ViewData["Title"] as string == "Settings" ? "page" : null)">Settings</a>
                 <a class="@(ViewData["Title"] as string == "Users" ? "nav-active" : "nav-link")" href="/admin/users" aria-current="@(ViewData["Title"] as string == "Users" ? "page" : null)">Users</a>
-                <span class="nav-pending" aria-disabled="true">Roles &amp; permissions <small>Planned</small></span>
+                <a class="@(ViewData["Title"] as string == "Roles" ? "nav-active" : "nav-link")" href="/admin/roles">Roles</a>
+                <span class="nav-pending" aria-disabled="true">Permissions <small>Planned</small></span>
                 <span class="nav-pending" aria-disabled="true">Audit log <small>Planned</small></span>
+                }
             </nav>
         </aside>
         <div class="workspace">

@@ -3,7 +3,7 @@ using Microsoft.Data.SqlClient;
 
 namespace VKMasale.Data;
 
-public sealed record ManagedUser(int Id,string Username,string DisplayName,bool IsActive,bool IsSuperAdmin,DateTime? LastLoginUtc);
+public sealed record ManagedUser(int Id,string Username,string DisplayName,bool IsActive,bool IsSuperAdmin,DateTime? LastLoginUtc,string? RoleNames);
 public enum UserWriteResult { Saved, Duplicate, Missing, Forbidden, LastAdmin }
 
 public sealed partial class UserStore
@@ -16,7 +16,8 @@ public sealed partial class UserStore
         cmd.CommandText="""
             SELECT u.Id,u.Username,u.DisplayName,u.IsActive,
                 CAST(CASE WHEN EXISTS(SELECT 1 FROM dbo.UserRoles ur JOIN dbo.Roles r ON r.Id=ur.RoleId
-                    WHERE ur.UserId=u.Id AND r.Name=N'SuperAdmin') THEN 1 ELSE 0 END AS bit),u.LastLoginUtc
+                    WHERE ur.UserId=u.Id AND r.Name=N'SuperAdmin') THEN 1 ELSE 0 END AS bit),u.LastLoginUtc,
+                (SELECT STRING_AGG(CONVERT(nvarchar(max),CASE WHEN r.Name=N'SuperAdmin' THEN N'Super Admin' ELSE r.Name END),N', ') FROM dbo.UserRoles ur JOIN dbo.Roles r ON r.Id=ur.RoleId WHERE ur.UserId=u.Id)
             FROM dbo.Users u
             WHERE @search=N'' OR CHARINDEX(@search,u.Username)>0 OR CHARINDEX(@search,u.DisplayName)>0
             ORDER BY u.Username
@@ -26,7 +27,7 @@ public sealed partial class UserStore
         var users=new List<ManagedUser>();
         while(await reader.ReadAsync(ct))
             users.Add(new(reader.GetInt32(0),reader.GetString(1),reader.GetString(2),
-                reader.GetBoolean(3),reader.GetBoolean(4),reader.IsDBNull(5)?null:reader.GetDateTime(5)));
+                reader.GetBoolean(3),reader.GetBoolean(4),reader.IsDBNull(5)?null:reader.GetDateTime(5),reader.IsDBNull(6)?null:reader.GetString(6)));
         return users;
     }
 

@@ -35,7 +35,7 @@ public sealed class AccountController(IServiceProvider services, IWebHostEnviron
                 var claims=new[] {
                     new Claim(ClaimTypes.NameIdentifier,user.Id.ToString(System.Globalization.CultureInfo.InvariantCulture)),
                     new Claim(ClaimTypes.Name,user.DisplayName),
-                    new Claim(ClaimTypes.Role,"SuperAdmin"),
+                    new Claim(ClaimTypes.Role,user.IsSuperAdmin?"SuperAdmin":"Staff"),
                     new Claim("security_stamp",user.SecurityStamp.ToString())
                 };
                 await HttpContext.SignInAsync(CookieAuthenticationDefaults.AuthenticationScheme,
@@ -54,7 +54,7 @@ public sealed class AccountController(IServiceProvider services, IWebHostEnviron
         return View(model);
     }
 
-    [Authorize(Roles="SuperAdmin"),HttpPost("/admin/logout"),ValidateAntiForgeryToken]
+    [Authorize,HttpPost("/admin/logout"),ValidateAntiForgeryToken]
     public async Task<IActionResult> Logout(CancellationToken ct)
     {
         try

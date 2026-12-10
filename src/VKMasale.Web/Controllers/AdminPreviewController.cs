@@ -3,7 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace VKMasale.Web.Controllers;
 
-[Authorize(Roles="SuperAdmin")]
+[Authorize]
 public sealed class AdminPreviewController : Controller
 {
     public IActionResult Index() => View();

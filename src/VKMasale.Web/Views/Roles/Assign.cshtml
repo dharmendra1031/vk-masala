@@ -1,0 +1,19 @@
+@model VKMasale.Data.RoleAssignment
+@{
+    Layout="_AdminLayout";
+    ViewData["Title"]="Users";
+}
+<div class="page-heading"><p class="eyebrow">Administration / Users</p><h1>Assign roles</h1><p class="muted">@Model.User.DisplayName (@Model.User.Username)</p></div>
+<section class="panel">
+    <form method="post" action="/admin/roles/assign/@Model.User.Id">
+        @Html.AntiForgeryToken()
+        <div class="form-grid">
+        @foreach(var role in Model.Roles)
+        {
+            <label class="check-label"><input type="checkbox" name="roleIds" value="@role.Id" checked="@Model.Selected.Contains(role.Id)" /> @(role.Name=="SuperAdmin"?"Super Admin":role.Name)</label>
+        }
+        </div>
+        <p class="muted">Only internal staff roles are available here. Super Admin grants full administrative access. Other roles have basic dashboard access until permissions are configured. Saving revokes existing sessions.</p>
+        <div class="form-actions user-actions"><a href="/admin/users" class="logout-button">Cancel</a><button class="primary-button" type="submit">Save roles</button></div>
+    </form>
+</section>

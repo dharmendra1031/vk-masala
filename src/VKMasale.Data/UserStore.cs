@@ -4,7 +4,7 @@ using Microsoft.Data.SqlClient;
 namespace VKMasale.Data;
 
 public sealed record LoginUser(int Id, string Username, string DisplayName, string PasswordHash,
-    bool IsActive, int FailedAttempts, DateTime? LockedUntilUtc, Guid SecurityStamp, bool IsSuperAdmin);
+    bool IsActive, int FailedAttempts, DateTime? LockedUntilUtc, Guid SecurityStamp, bool IsSuperAdmin, bool HasInternalRole);
 
 public sealed partial class UserStore(SqlConnectionFactory factory)
 {
@@ -47,7 +47,8 @@ public sealed partial class UserStore(SqlConnectionFactory factory)
             SELECT u.Id,u.Username,u.DisplayName,u.PasswordHash,u.IsActive,u.FailedAttempts,
                 u.LockedUntilUtc,u.SecurityStamp,
                 CAST(CASE WHEN EXISTS(SELECT 1 FROM dbo.UserRoles ur JOIN dbo.Roles r ON r.Id=ur.RoleId
-                    WHERE ur.UserId=u.Id AND r.Name=N'SuperAdmin') THEN 1 ELSE 0 END AS bit)
+                    WHERE ur.UserId=u.Id AND r.Name=N'SuperAdmin') THEN 1 ELSE 0 END AS bit),
+                CAST(CASE WHEN EXISTS(SELECT 1 FROM dbo.UserRoles ur JOIN dbo.Roles r ON r.Id=ur.RoleId WHERE ur.UserId=u.Id AND r.IsInternal=1) THEN 1 ELSE 0 END AS bit)
             FROM dbo.Users u WITH (UPDLOCK,ROWLOCK) WHERE u.NormalizedUsername=@normalized
             """;
         cmd.Parameters.Add("@normalized",SqlDbType.NVarChar,80).Value=normalized;
@@ -56,11 +57,11 @@ public sealed partial class UserStore(SqlConnectionFactory factory)
         {
             if(await r.ReadAsync(ct))
                 user=new(r.GetInt32(0),r.GetString(1),r.GetString(2),r.GetString(3),r.GetBoolean(4),
-                    r.GetInt32(5),r.IsDBNull(6)?null:r.GetDateTime(6),r.GetGuid(7),r.GetBoolean(8));
+                    r.GetInt32(5),r.IsDBNull(6)?null:r.GetDateTime(6),r.GetGuid(7),r.GetBoolean(8),r.GetBoolean(9));
         }
         var now=DateTime.UtcNow;
         var valid=verify(user);
-        if(user is null || !user.IsActive || !user.IsSuperAdmin || user.LockedUntilUtc>now)
+        if(user is null || !user.IsActive || !user.HasInternalRole || user.LockedUntilUtc>now)
         {
             await tx.CommitAsync(ct);
             return null;
@@ -94,7 +95,7 @@ public sealed partial class UserStore(SqlConnectionFactory factory)
         cmd.CommandText="""
             SELECT COUNT(*) FROM dbo.Users u WHERE u.Id=@id AND u.SecurityStamp=@stamp AND u.IsActive=1
                 AND EXISTS(SELECT 1 FROM dbo.UserRoles ur JOIN dbo.Roles r ON r.Id=ur.RoleId
-                    WHERE ur.UserId=u.Id AND r.Name=N'SuperAdmin')
+                    WHERE ur.UserId=u.Id AND r.IsInternal=1)
             """;
         cmd.Parameters.Add("@id",SqlDbType.Int).Value=id;
         cmd.Parameters.Add("@stamp",SqlDbType.UniqueIdentifier).Value=stamp;

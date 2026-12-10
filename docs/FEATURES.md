@@ -1,6 +1,6 @@
 # Feature tracker — V2.0
 
-F001–F004 passed CI, latest F004 run 48250235367. F005 is implemented pending CI. Completed: 4/63.
+F001–F005 passed CI, latest F005 run 48478197960. F006 is implemented pending CI. Completed: 5/63.
 
 | ID | Feature | Status |
 |---|---|---|
@@ -8,8 +8,8 @@ F001–F004 passed CI, latest F004 run 48250235367. F005 is implemented pending 
 | F002 | Common Admin UI Layout | Complete |
 | F003 | Company & General Settings | Complete |
 | F004 | Authentication & Login | Complete (admin login scope; remaining account functions tracked in F004-AUTH.md) |
-| F005 | User Management | Pending CI |
-| F006 | Role Management | Pending |
+| F005 | User Management | Complete |
+| F006 | Role Management | Pending CI |
 | F007 | Permission Management | Pending |
 | F008 | Audit Log | Pending |
 | F009 | Product Group Master | Pending |
