@@ -5,7 +5,7 @@
     const toggle = document.getElementById("nav-toggle");
     const profile = document.getElementById("profile-menu");
     if (!shell || !sidebar || !toggle) return;
-    const mobile = window.matchMedia("(max-width: 760px)");
+    const mobile = window.matchMedia("(max-width: 900px)");
     const key = "vkmasale.sidebar.collapsed";
     let collapsed = false;
     let mobileOpen = false;
@@ -289,4 +289,31 @@ document.addEventListener("keydown",event=>{
     if(event.key!=="Escape"||document.querySelector("dialog[open]"))return;
     const details=document.activeElement?.closest(".row-actions[open]");
     if(details){details.open=false;details.querySelector("summary")?.focus();}
+});
+
+/* Indicate when a data table needs horizontal scrolling, including after sidebar resize. */
+document.querySelectorAll(".user-table-wrap").forEach((wrap,index)=>{
+    const table=wrap.querySelector("table");
+    if(!table)return;
+    const hint=document.createElement("p");
+    hint.className="table-scroll-hint";
+    hint.id="table-scroll-hint-"+index;
+    hint.textContent="Scroll horizontally to see more columns and actions.";
+    hint.hidden=true;
+    wrap.after(hint);
+    const update=()=>{
+        const overflow=wrap.scrollWidth>wrap.clientWidth+2;
+        hint.hidden=!overflow;
+        const ids=(wrap.getAttribute("aria-describedby")||"").split(/\s+/).filter(id=>id&&id!==hint.id);
+        if(overflow)ids.push(hint.id);
+        if(ids.length)wrap.setAttribute("aria-describedby",ids.join(" "));
+        else wrap.removeAttribute("aria-describedby");
+    };
+    if(!wrap.hasAttribute("tabindex"))wrap.tabIndex=0;
+    if(typeof ResizeObserver==="function"){
+        const observer=new ResizeObserver(update);
+        observer.observe(wrap);
+        observer.observe(table);
+    }else window.addEventListener("resize",update);
+    update();
 });

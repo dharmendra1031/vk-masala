@@ -63,6 +63,9 @@ with sync_playwright() as pw:
     expect(row).not_to_have_attribute("open","")
     expect(row.locator("summary")).to_be_focused()
     row.locator("summary").click()
+    edit_url=row.get_by_role("link",name="Edit").get_attribute("href")
+    assign_url=row.get_by_role("link",name="Assign roles").get_attribute("href")
+    reset_url=row.get_by_role("link",name="Reset password").get_attribute("href")
     row.get_by_role("link",name="Reset password").click()
     expect(page.locator("#password")).to_be_focused()
     page.locator("#password").fill("ExamplePassword123!")
@@ -72,6 +75,7 @@ with sync_playwright() as pw:
     page.locator("#confirmPassword").press("Enter")
     page.get_by_role("button",name="Reset password").press("Enter")
     expect(page.locator("dialog[open]")).to_be_visible()
+    page.screenshot(path=str(screens/"confirmation-desktop.png"))
     page.keyboard.press("Escape")
     expect(page.locator("dialog[open]")).to_have_count(0)
     expect(page.get_by_role("button",name="Reset password")).to_be_focused()
@@ -82,12 +86,28 @@ with sync_playwright() as pw:
     page.locator("#Address").fill("Line 1")
     page.locator("#Address").press("Enter")
     assert page.locator("#Address").input_value().endswith("\n")
-    routes=["preview","settings","users","users/create","roles","permissions","audit"]
+    go("/admin/permissions")
+    permission_url=page.get_by_role("link",name="Configure permissions").first.get_attribute("href")
+    routes=["preview","settings","users","users/create","roles","permissions","audit",
+            edit_url.removeprefix("/admin/"),assign_url.removeprefix("/admin/"),
+            reset_url.removeprefix("/admin/"),permission_url.removeprefix("/admin/")]
     for width,height in [(1440,900),(768,1024),(390,844)]:
         page.set_viewport_size({"width":width,"height":height})
         for route in routes:
             go("/admin/"+route)
             check_width()
+            if width<=900:
+                expect(page.locator("#admin-sidebar")).to_be_hidden()
+            # Table overflow belongs to its own scroll region; labels and status must not split into individual letters.
+            for wrap in page.locator(".user-table-wrap").all():
+                assert wrap.evaluate("el=>el.scrollWidth>=el.clientWidth")
+                if wrap.evaluate("el=>el.scrollWidth>el.clientWidth+2"):
+                    expect(wrap.locator("xpath=following-sibling::*[1]")).to_be_visible()
+                    assert wrap.evaluate("el=>getComputedStyle(el).overflowX in {auto:1,scroll:1}")
+                    wrap.evaluate("el=>el.scrollLeft=el.scrollWidth")
+                    assert wrap.evaluate("el=>el.scrollLeft>0")
+                    wrap.evaluate("el=>el.scrollLeft=0")
+                assert wrap.evaluate("el=>Array.from(el.querySelectorAll('td')).every(td=>getComputedStyle(td).overflowWrap!=='anywhere')")
             page.screenshot(path=str(screens/(route.replace("/","-")+"-"+str(width)+".png")),full_page=True)
     # Mobile touch context must not automatically focus the login field.
     mobile=browser.new_context(viewport={"width":390,"height":844},is_mobile=True,has_touch=True)

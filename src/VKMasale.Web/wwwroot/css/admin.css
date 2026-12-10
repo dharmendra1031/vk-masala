@@ -113,7 +113,7 @@ button:disabled, fieldset:disabled button { cursor: not-allowed; opacity: .65; }
 .user-toolbar { justify-content: space-between; margin-bottom: var(--space); }
 .user-table-wrap { overflow-x: auto; max-width: 100%; }
 .user-table { width: 100%; border-collapse: collapse; text-align: left; font-size: 14px; }
-.user-table th,.user-table td { padding: 12px; height: 48px; border-bottom: 1px solid var(--border); vertical-align: middle; overflow-wrap: anywhere; }
+.user-table th,.user-table td { padding: 12px; height: 48px; border-bottom: 1px solid var(--border); vertical-align: middle; overflow-wrap: break-word; word-break: normal; }
 .user-table th { background: #f1f5f9; color: var(--muted); font-size: 13px; font-weight: 650; white-space: nowrap; }
 .user-table tbody tr:hover { background: #f8fafc; }
 .user-table .user-actions { min-width: 180px; }
@@ -167,7 +167,7 @@ button:disabled, fieldset:disabled button { cursor: not-allowed; opacity: .65; }
 .sidebar-collapsed .sidebar .nav-link,.sidebar-collapsed .sidebar .nav-active { justify-content: center; padding: 8px; }
 .content { scroll-margin-top: 80px; }
 .admin-shell .page-heading .eyebrow { display: none; }
-@media (max-width: 760px) {
+@media (max-width: 900px) {
     .admin-shell,.admin-shell.sidebar-collapsed { grid-template-columns: minmax(0,1fr); }
     .sidebar { position: static; height: auto; max-height: 50vh; overflow-y: auto; }
     .workspace { min-height: 100vh; }
@@ -299,4 +299,18 @@ form[aria-busy=true] :is(button,input)[aria-disabled=true] { opacity: .65; curso
     .editor-actions :is(a,button) { flex:1 1 120px; }
     .filter-actions :is(a,button) { flex:1; }
     .list-pagination { justify-content:center; }
+}
+
+/* Batch 09B: actual screenshot review — keep words readable, scroll the table, never the whole page. */
+.user-table { min-width: 620px; }
+.user-table:has(thead th:nth-child(6)) { min-width: 760px; }
+.dashboard-grid .user-table { min-width: 490px; }
+.permission-matrix { min-width: 0; }
+.permission-matrix th { white-space: normal; }
+.user-table .activity-status { white-space: nowrap; }
+.user-table td a { overflow-wrap: normal; }
+.table-scroll-hint { margin: 6px 0 0; color: var(--muted); font-size: 12px; }
+@media (max-width: 900px) {
+    .sidebar { padding: 16px; }
+    .content { padding: 16px; }
 }
