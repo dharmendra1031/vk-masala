@@ -59,6 +59,12 @@ with sync_playwright() as pw:
     row=page.locator(".action-buttons").first
     expect(row.locator(".action-button")).to_have_count(4)
     assert row.locator(".action-button").first.bounding_box()["height"]>=32
+    for button in row.locator(".action-button").all():
+        expect(button).to_have_css("color","rgb(255, 255, 255)")
+    expect(row.locator(".action-edit")).to_have_css("background-color","rgb(29, 78, 216)")
+    expect(row.locator(".action-permission")).to_have_css("background-color","rgb(109, 40, 217)")
+    expect(row.locator(".action-reset")).to_have_css("background-color","rgb(146, 64, 14)")
+
     assert page.locator(".row-actions").count()==0
     page.screenshot(path=str(screens/"actions-desktop.png"))
     assert page.locator("nav[aria-label='User list pagination']").count()==0

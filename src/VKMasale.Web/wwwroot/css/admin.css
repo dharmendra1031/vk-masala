@@ -251,13 +251,13 @@ form[aria-busy=true] :is(button,input)[aria-disabled=true] { opacity: .65; curso
 /* Shared icon + text actions. Native links/forms, no dropdown script. */
 .action-buttons { display:flex; align-items:center; justify-content:flex-end; gap:6px; white-space:nowrap; }
 .action-buttons form { margin:0; }
-.action-button { display:inline-flex; align-items:center; justify-content:center; gap:6px; min-height:32px; padding:5px 9px; border:1px solid #cbd5e1; border-radius:var(--radius); background:#f1f5f9; color:var(--text); font:inherit; font-size:13px; font-weight:600; line-height:1.4; white-space:nowrap; text-decoration:none; cursor:pointer; }
-.action-button:hover { filter:brightness(.95); }
-.action-edit { color:#1d4ed8; background:#eff6ff; border-color:#bfdbfe; }
-.action-permission { color:#6d28d9; background:#f5f3ff; border-color:#ddd6fe; }
-.action-reset { color:var(--warning); background:#fffbeb; border-color:#fde68a; }
-.action-activate { color:var(--success); background:#f0fdf4; border-color:#bbf7d0; }
-.action-destructive { color:var(--danger); background:#fef2f2; border-color:#fecaca; }
+.action-button { display:inline-flex; align-items:center; justify-content:center; gap:6px; min-height:32px; padding:5px 9px; border:1px solid #475569; border-radius:var(--radius); background:#475569; color:#fff; font:inherit; font-size:13px; font-weight:600; line-height:1.4; white-space:nowrap; text-decoration:none; cursor:pointer; }
+.action-button:hover { filter:brightness(.88); }
+.action-edit { background:#1d4ed8; border-color:#1d4ed8; }
+.action-permission { background:#6d28d9; border-color:#6d28d9; }
+.action-reset { background:#92400e; border-color:#92400e; }
+.action-activate { background:#15803d; border-color:#15803d; }
+.action-destructive { background:#b91c1c; border-color:#b91c1c; }
 .user-table .action-cell { text-align:right; width:1%; white-space:nowrap; }
 .row-rename-form { display:flex; align-items:center; justify-content:flex-end; gap:6px; flex-wrap:wrap; min-width:230px; }
 .row-rename-form input:not([type=hidden]) { min-width:120px; width:145px; padding:5px 8px; border:1px solid var(--control-border); border-radius:var(--radius); font:inherit; min-height:32px; }

@@ -15,6 +15,11 @@ for foreground,background in [("--text","--surface"),("--muted","--background"),
     ratio=contrast(tokens[foreground],tokens[background])
     assert ratio>=4.5,(foreground,background,ratio)
 assert contrast(tokens["--control-border"],tokens["--surface"])>=3
+for selector in ["action-button","action-edit","action-permission","action-reset","action-activate","action-destructive"]:
+    rule=re.search(r"\."+selector+r"\s*\{([^}]+)\}",css).group(1)
+    background=re.search(r"\bbackground:\s*(#[0-9a-f]{6})\s*;",rule).group(1)
+    assert contrast("#ffffff",background)>=4.5,(selector,background)
+
 for marker in [":focus-visible",".input-validation-error",".form-errors.validation-summary-valid",".user-table-wrap",".primary-button",".logout-button",".admin-shell","@media (max-width: 760px)"]:
     assert marker in css,marker
 print("Admin design tokens, served CSS and selected contrast pairs passed.")

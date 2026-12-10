@@ -60,3 +60,6 @@ Existing Chromium acceptance measures 5 warm authenticated GET navigations per c
 
 ## Direct action buttons — revised common standard
 Replaces the previous floating row action menu with native icon + text links and buttons. User actions are direct, role rename remains a simple inline form, permission configuration a direct link. One CSS button style and decorative SVG masks reuse the same icons without a library or dropdown JavaScript. Main form actions use the same icon vocabulary, 32px minimum desktop row actions, 40px main controls and 44px mobile controls; horizontal table scrolling remains. Destructive operations retain the shared confirmation and server-side protection. Performance sampling now runs before a second login in touch acceptance because the second login intentionally revokes the first session. Prior menu standards are superseded. CI and human visual acceptance remain required.
+
+## Solid action button palette
+Use solid blue for edit, violet for permissions, dark amber for reset, green for activate and red for destructive actions. Neutral actions use slate. White labels and icons retain at least 4.5:1 contrast; hover darkens the background. Shared sizes, markup, authorization and confirmation behavior remain unchanged. No gradient or shadow. The existing design-system and browser tests check contrast and computed colors.
