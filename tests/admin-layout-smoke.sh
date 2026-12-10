@@ -13,8 +13,8 @@ for environment in Development Production; do
     sleep 1
   done
   test "$ready" = 1
-  curl --fail --silent http://127.0.0.1:5081/admin/login | grep -q 'Admin login'
-  curl --fail --silent http://127.0.0.1:5081/css/admin.css | grep -q 'admin-shell'
+  curl --fail --silent http://127.0.0.1:5081/admin/login | grep 'Admin login' >/dev/null
+  curl --fail --silent http://127.0.0.1:5081/css/admin.css | grep 'admin-shell' >/dev/null
   for route in preview settings; do
     test "$(curl -s -o /dev/null -w '%{http_code}' "http://127.0.0.1:5081/admin/$route")" = 302
   done
