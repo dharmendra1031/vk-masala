@@ -1,5 +1,5 @@
 @{
-    var page = ViewData["Title"] as string ?? "Dashboard";
+    var pageTitle = ViewData["Title"] as string ?? "Dashboard";
     var isAdmin = User.IsInRole("SuperAdmin");
     var canSettings = VKMasale.Web.PermissionAccess.Can(User,"settings.view");
     var canUsers = VKMasale.Web.PermissionAccess.Can(User,"users.view");
@@ -13,14 +13,14 @@
         ("Permissions","/admin/permissions","M6 10V7a6 6 0 0 1 12 0v3 M4 10h16v11H4z M12 14v3",isAdmin),
         ("Audit log","/admin/audit","M5 3h14v18H5z M8 8h8 M8 12h8 M8 16h5",isAdmin)
     };
-    var active = menu.FirstOrDefault(m => m.Label == page && m.Allowed);
+    var active = menu.FirstOrDefault(m => m.Label == pageTitle && m.Allowed);
 }
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>@page | VK Masale</title>
+    <title>@pageTitle | VK Masale</title>
     <link rel="stylesheet" href="/css/admin.css" />
     <script src="/js/admin.js" defer></script>
 </head>
@@ -36,7 +36,7 @@
                     if(i==0){<p class="nav-heading">WORKSPACE</p>}
                     if(i==1 && menu.Skip(1).Any(m=>m.Allowed)){<p class="nav-heading">ADMINISTRATION</p>}
                     if(!item.Allowed) continue;
-                    <a class="@(page==item.Label?"nav-active":"nav-link")" href="@item.Url" aria-current="@(page==item.Label?"page":null)" aria-label="@item.Label" title="@item.Label">
+                    <a class="@(pageTitle==item.Label?"nav-active":"nav-link")" href="@item.Url" aria-current="@(pageTitle==item.Label?"page":null)" aria-label="@item.Label" title="@item.Label">
                         <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="@item.Icon" /></svg>
                         <span class="nav-label">@item.Label</span>
                     </a>
@@ -50,12 +50,12 @@
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M4 6h16 M4 12h16 M4 18h16" /></svg>
                     </button>
                     <nav class="breadcrumbs" aria-label="Breadcrumb">
-                        @if(page!="Dashboard")
+                        @if(pageTitle!="Dashboard")
                         {
                             <a href="/admin/preview">Dashboard</a><span aria-hidden="true">/</span>
                             @if(active.Url is not null && Context.Request.Path.Value!=active.Url)
-                            {<a href="@active.Url">@page</a><span aria-hidden="true">/</span><span aria-current="page">Details</span>}
-                            else {<span aria-current="page">@page</span>}
+                            {<a href="@active.Url">@pageTitle</a><span aria-hidden="true">/</span><span aria-current="page">Details</span>}
+                            else {<span aria-current="page">@pageTitle</span>}
                         }
                         else {<span aria-current="page">Dashboard</span>}
                     </nav>
