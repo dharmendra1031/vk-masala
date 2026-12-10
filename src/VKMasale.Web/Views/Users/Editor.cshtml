@@ -5,7 +5,8 @@
     ViewData["Title"]="Users";
 }
 <div class="page-heading"><p class="eyebrow">Administration / Users</p><h1>@(Model.Id==0?"Add user":"Edit user")</h1></div>
-<section class="panel">
+<section class="panel user-editor-panel">
+    <h2>Account details</h2><p class="muted">@(Model.Id==0?"Create an inactive account, then assign roles and activate it.":"Update the name. Username is permanent.")</p>
     <form method="post" action="/admin/users/save">
         @Html.AntiForgeryToken()
         <input asp-for="Id" type="hidden" />
@@ -17,7 +18,7 @@
                 else{<input asp-for="Username" readonly />}
                 <span asp-validation-for="Username"></span>
             </div>
-            @if(Model.Id==0){<div><label asp-for="Password">Initial password *</label><input name="Password" id="Password" type="password" required minlength="12" maxlength="128" autocomplete="new-password" /><span asp-validation-for="Password"></span><p class="muted">Minimum 12 characters.</p></div>}
+            @if(Model.Id==0){<div><label asp-for="Password">Initial password *</label><div class="password-control"><input name="Password" id="Password" type="password" required minlength="12" maxlength="128" autocomplete="new-password" /><button type="button" class="password-toggle" data-password-toggle="Password" aria-controls="Password" aria-pressed="false" hidden>Show</button></div><span asp-validation-for="Password"></span><p class="muted">Minimum 12 characters.</p></div><div><label for="ConfirmPassword">Confirm password *</label><div class="password-control"><input id="ConfirmPassword" name="ConfirmPassword" type="password" required minlength="12" maxlength="128" autocomplete="new-password" /><button type="button" class="password-toggle" data-password-toggle="ConfirmPassword" aria-controls="ConfirmPassword" aria-pressed="false" hidden>Show</button></div><span asp-validation-for="ConfirmPassword"></span></div>}
         </div>
         <div class="form-actions user-actions"><a href="/admin/users" class="logout-button">Cancel</a><button type="submit" class="primary-button">Save user</button></div>
     </form>

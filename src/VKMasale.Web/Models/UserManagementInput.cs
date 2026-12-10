@@ -11,4 +11,6 @@ public sealed class UserManagementInput
     public string DisplayName { get; set; }="";
     [StringLength(128,MinimumLength=12),DataType(DataType.Password)]
     public string? Password { get; set; }
+    [StringLength(128),DataType(DataType.Password)]
+    public string? ConfirmPassword { get; set; }
 }

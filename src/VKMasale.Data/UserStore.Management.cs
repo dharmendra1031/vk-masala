@@ -4,31 +4,50 @@ using Microsoft.Data.SqlClient;
 namespace VKMasale.Data;
 
 public sealed record ManagedUser(int Id,string Username,string DisplayName,bool IsActive,bool IsSuperAdmin,DateTime? LastLoginUtc,string? RoleNames);
+public sealed record UserPage(List<ManagedUser> Items,long Total);
 public enum UserWriteResult { Saved, Duplicate, Missing, Forbidden, LastAdmin }
 
 public sealed partial class UserStore
 {
-    public async Task<List<ManagedUser>> ListAsync(string? search,CancellationToken ct)
+    public async Task<List<ManagedUser>> ListAsync(string? search,CancellationToken ct,int? id=null)
+        => (await QueryUsersAsync(search,null,null,0,int.MaxValue,id,ct)).Items;
+
+    public Task<UserPage> PageAsync(string? search,bool? active,int? roleId,int pageNumber,int pageSize,CancellationToken ct)
+        => QueryUsersAsync(search,active,roleId,(pageNumber-1)*pageSize,pageSize,null,ct);
+
+    private async Task<UserPage> QueryUsersAsync(string? search,bool? active,int? roleId,int skip,int take,int? id,CancellationToken ct)
     {
         await using var db=factory.CreateConnection();
         await db.OpenAsync(ct);
         await using var cmd=db.CreateCommand();
-        cmd.CommandText="""
+        const string filter="""
+            FROM dbo.Users u
+            WHERE (@id IS NULL OR u.Id=@id)
+              AND (@search=N'' OR CHARINDEX(@search,u.Username)>0 OR CHARINDEX(@search,u.DisplayName)>0)
+              AND (@active IS NULL OR u.IsActive=@active)
+              AND (@role IS NULL OR EXISTS(SELECT 1 FROM dbo.UserRoles ur WHERE ur.UserId=u.Id AND ur.RoleId=@role))
+            """;
+        cmd.CommandText="SELECT COUNT_BIG(*) "+filter+";\n"+"""
             SELECT u.Id,u.Username,u.DisplayName,u.IsActive,
                 CAST(CASE WHEN EXISTS(SELECT 1 FROM dbo.UserRoles ur JOIN dbo.Roles r ON r.Id=ur.RoleId
                     WHERE ur.UserId=u.Id AND r.Name=N'SuperAdmin') THEN 1 ELSE 0 END AS bit),u.LastLoginUtc,
                 (SELECT STRING_AGG(CONVERT(nvarchar(max),CASE WHEN r.Name=N'SuperAdmin' THEN N'Super Admin' ELSE r.Name END),N', ') FROM dbo.UserRoles ur JOIN dbo.Roles r ON r.Id=ur.RoleId WHERE ur.UserId=u.Id)
-            FROM dbo.Users u
-            WHERE @search=N'' OR CHARINDEX(@search,u.Username)>0 OR CHARINDEX(@search,u.DisplayName)>0
-            ORDER BY u.Username
-            """;
-        cmd.Parameters.Add("@search",SqlDbType.NVarChar,150).Value=search?.Trim() ?? "";
+            """+"\n"+filter+" ORDER BY u.Username,u.Id OFFSET @skip ROWS FETCH NEXT @take ROWS ONLY;";
+        cmd.Parameters.Add("@search",SqlDbType.NVarChar,150).Value=search?.Trim()??"";
+        cmd.Parameters.Add("@id",SqlDbType.Int).Value=(object?)id??DBNull.Value;
+        cmd.Parameters.Add("@active",SqlDbType.Bit).Value=(object?)active??DBNull.Value;
+        cmd.Parameters.Add("@role",SqlDbType.Int).Value=(object?)roleId??DBNull.Value;
+        cmd.Parameters.Add("@skip",SqlDbType.Int).Value=skip;
+        cmd.Parameters.Add("@take",SqlDbType.Int).Value=take;
         await using var reader=await cmd.ExecuteReaderAsync(ct);
+        await reader.ReadAsync(ct);
+        var total=reader.GetInt64(0);
+        await reader.NextResultAsync(ct);
         var users=new List<ManagedUser>();
         while(await reader.ReadAsync(ct))
             users.Add(new(reader.GetInt32(0),reader.GetString(1),reader.GetString(2),
                 reader.GetBoolean(3),reader.GetBoolean(4),reader.IsDBNull(5)?null:reader.GetDateTime(5),reader.IsDBNull(6)?null:reader.GetString(6)));
-        return users;
+        return new UserPage(users,total);
     }
 
     public async Task<UserWriteResult> ManageAsync(int actorId,Guid actorStamp,string action,int id,

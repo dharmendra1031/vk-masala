@@ -228,3 +228,23 @@ form[aria-busy=true] :is(button,input)[aria-disabled=true] { opacity: .65; curso
 .logo-settings .logo-preview-area { min-height:110px; padding:12px; border:1px dashed var(--control-border); border-radius:var(--radius); display:flex; flex-direction:column; align-items:flex-start; justify-content:center; gap:8px; margin-bottom:12px; }
 .logo-settings .company-logo { max-width:min(240px,100%); max-height:120px; object-fit:contain; }
 .logo-settings input[type=file] { margin-bottom:8px; }
+
+/* Batch 06: compact user administration. Native details keep actions keyboard-accessible. */
+.user-heading { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; }
+.user-filters { display:grid; grid-template-columns:minmax(180px,2fr) minmax(110px,1fr) minmax(140px,1fr) 80px auto; align-items:end; gap:12px; margin-bottom:20px; }
+.user-filters>div { min-width:0; }
+.user-filters label { display:block; font-weight:600; margin-bottom:6px; }
+.user-filters :is(input,select) { width:100%; min-height:var(--control-height); border:1px solid var(--control-border); border-radius:var(--radius); padding:8px 10px; font:inherit; color:var(--text); background:var(--surface); }
+.filter-actions,.list-summary,.list-pagination { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+.list-summary { justify-content:space-between; margin:12px 0; }
+.list-pagination { justify-content:flex-end; margin:16px 0; }
+.row-actions summary { cursor:pointer; font-weight:600; color:var(--accent); min-height:32px; padding:5px; }
+.row-action-list { display:grid; gap:6px; min-width:130px; padding:6px 4px; }
+.row-action-list button { width:100%; }
+.inactive-status { background:#f1f5f9;color:#475569; }
+.current-user { display:block;color:var(--muted);font-size:11px; }
+.user-table .empty-state { text-align:center;padding:32px 12px; }
+.empty-state p { margin:8px 0; }
+.user-editor-panel { max-width:900px; }
+@media(max-width:1100px){ .user-filters { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+@media(max-width:480px){ .user-filters { grid-template-columns:minmax(0,1fr); } .user-heading>.primary-button { width:100%; } }

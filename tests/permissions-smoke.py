@@ -40,7 +40,8 @@ p=get(s,"/admin/settings")
 assert "Read-only access" in p and "Save settings</button>" not in p
 st=token(p)
 denied(lambda:post(s,"/admin/settings",{"CompanyName":"Unauthorized","__RequestVerificationToken":st}),403)
-assert "User management" in get(s,"/admin/users")
+p=get(s,"/admin/users")
+assert "User management" in p and "row-actions" not in p and 'href="/admin/users/create"' not in p
 assert "Role management" in get(s,"/admin/roles")
 denied(lambda:get(s,"/admin/users/create"),403)
 denied(lambda:get(s,"/admin/permissions"),403)
