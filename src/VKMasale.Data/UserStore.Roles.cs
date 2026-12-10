@@ -4,32 +4,34 @@ using Microsoft.Data.SqlClient;
 
 namespace VKMasale.Data;
 
-public sealed record ManagedRole(int Id,string Name,bool IsInternal,bool IsSystem,int UserCount);
+public sealed record ManagedRole(int Id,string Name,bool IsInternal,bool IsSystem,int UserCount,int PermissionCount=0);
 public sealed record RoleAssignment(ManagedUser User,List<ManagedRole> Roles,List<int> Selected);
 public enum RoleWriteResult { Saved, Duplicate, Missing, Forbidden, InvalidRole }
 
 public sealed partial class UserStore
 {
-    public async Task<List<ManagedRole>> ListRolesAsync(CancellationToken ct)
+    public async Task<List<ManagedRole>> ListRolesAsync(CancellationToken ct,bool includePermissionCount=false)
     {
         await using var db=factory.CreateConnection();
         await db.OpenAsync(ct);
         await using var cmd=db.CreateCommand();
         cmd.CommandText="""
             SELECT r.Id,r.Name,r.IsInternal,r.IsSystem,
-                (SELECT COUNT(*) FROM dbo.UserRoles ur WHERE ur.RoleId=r.Id)
+                (SELECT COUNT(*) FROM dbo.UserRoles ur WHERE ur.RoleId=r.Id),
+                CASE WHEN @counts=1 THEN (SELECT COUNT(*) FROM dbo.RolePermissions rp WHERE rp.RoleId=r.Id) ELSE 0 END
             FROM dbo.Roles r ORDER BY r.IsInternal DESC,r.Name
             """;
+        cmd.Parameters.Add("@counts",SqlDbType.Bit).Value=includePermissionCount;
         var roles=new List<ManagedRole>();
         await using var reader=await cmd.ExecuteReaderAsync(ct);
         while(await reader.ReadAsync(ct))
-            roles.Add(new(reader.GetInt32(0),reader.GetString(1),reader.GetBoolean(2),reader.GetBoolean(3),reader.GetInt32(4)));
+            roles.Add(new(reader.GetInt32(0),reader.GetString(1),reader.GetBoolean(2),reader.GetBoolean(3),reader.GetInt32(4),reader.GetInt32(5)));
         return roles;
     }
 
     public async Task<RoleAssignment?> ReadAssignmentAsync(int id,CancellationToken ct)
     {
-        var user=(await ListAsync(null,ct)).SingleOrDefault(u=>u.Id==id);
+        var user=(await ListAsync(null,ct,id)).SingleOrDefault();
         if(user is null) return null;
         var roles=await ListRolesAsync(ct);
         await using var db=factory.CreateConnection();

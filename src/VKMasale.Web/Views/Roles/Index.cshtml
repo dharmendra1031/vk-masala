@@ -18,12 +18,18 @@
 </section>
 }
 <section class="panel">
+    <form method="get" action="/admin/roles" class="role-filters">
+        <div><label for="role-search">Search roles</label><input id="role-search" name="search" maxlength="80" value="@ViewData["Search"]" placeholder="Role name" /></div>
+        <div><label for="role-type">Account type</label><select id="role-type" name="type"><option value="">All types</option><option value="internal" selected="@((string?)ViewData["Type"]=="internal")">Internal staff</option><option value="external" selected="@((string?)ViewData["Type"]=="external")">External account</option></select></div>
+        <div class="filter-actions"><button type="submit" class="primary-button">Search</button><a class="secondary-button" href="/admin/roles">Clear</a></div>
+    </form>
+    <div class="list-summary"><strong data-role-total="@Model.Count">@Model.Count matching roles</strong></div>
     <div class="user-table-wrap"><table class="user-table">
-        <thead><tr><th>Role</th><th>Account type</th><th>Users</th><th>Actions</th></tr></thead>
+        <thead><tr><th>Role</th><th>Account type</th><th>Users</th><th>Role type</th><th>Actions</th></tr></thead>
         <tbody>
         @foreach(var role in Model)
         {
-            <tr data-role-id="@role.Id"><td>@(role.Name=="SuperAdmin"?"Super Admin":role.Name)</td><td>@(role.IsInternal?"Internal staff":"External account")</td><td>@role.UserCount</td><td>
+            <tr data-role-id="@role.Id"><td>@(role.Name=="SuperAdmin"?"Super Admin":role.Name)</td><td>@(role.IsInternal?"Internal staff":"External account")</td><td>@role.UserCount</td><td><span class="activity-status inactive-status">@(role.IsSystem?"System":"Custom")</span></td><td>
             @if(role.IsSystem){<span class="muted">System role</span>}
             else if(User.IsInRole("SuperAdmin"))
             {
@@ -36,6 +42,7 @@
             }
             </td></tr>
         }
+        @if(Model.Count==0){<tr><td colspan="5" class="empty-state">No roles found. <a href="/admin/roles">Clear filters</a></td></tr>}
         </tbody>
     </table></div>
     <p class="muted">System roles cannot be renamed or deleted. Assign staff roles from User management. Permissions are configured separately.</p>

@@ -188,3 +188,37 @@ document.querySelectorAll(".brand-logo").forEach(image=>{
     });
     window.addEventListener("pagehide",release);
 })();
+
+/* Common selection tools. Filtering never disables or unchecks hidden roles. */
+document.querySelectorAll("[data-selection-tools]").forEach(toolbar=>{
+    const form=toolbar.closest("form");
+    if(!form)return;
+    const boxes=Array.from(form.querySelectorAll('input[type="checkbox"][name="permissionIds"],input[type="checkbox"][name="roleIds"]'));
+    const count=toolbar.querySelector("[data-selection-count]");
+    const update=()=>{if(count)count.textContent=boxes.filter(b=>b.checked).length+" of "+boxes.length+" selected";};
+    toolbar.hidden=false;
+    form.addEventListener("change",event=>{
+        const target=event.target;
+        if(!boxes.includes(target))return;
+        // Mirror existing settings.edit prerequisite; server still validates it.
+        const view=boxes.find(b=>b.dataset.permission==="settings.view");
+        const edit=boxes.find(b=>b.dataset.permission==="settings.edit");
+        if(target===edit&&edit.checked&&view)view.checked=true;
+        if(target===view&&!view.checked&&edit)edit.checked=false;
+        update();
+    });
+    toolbar.querySelector("[data-select-all]")?.addEventListener("click",()=>{boxes.forEach(b=>{if(!b.disabled)b.checked=true;});update();});
+    toolbar.querySelector("[data-clear-all]")?.addEventListener("click",()=>{boxes.forEach(b=>{if(!b.disabled)b.checked=false;});update();});
+    const search=toolbar.querySelector("[data-role-search]");
+    const options=Array.from(form.querySelectorAll("[data-role-option]"));
+    search?.addEventListener("input",()=>{
+        const term=search.value.trim().toLowerCase();
+        options.forEach(option=>option.hidden=!option.textContent.toLowerCase().includes(term));
+        const empty=form.querySelector("[data-role-empty]");
+        if(empty)empty.hidden=options.some(option=>!option.hidden);
+    });
+    // An Enter key in the local search must not submit the role assignment.
+    search?.addEventListener("keydown",event=>{if(event.key==="Enter")event.preventDefault();});
+    window.addEventListener("pageshow",update);
+    update();
+});

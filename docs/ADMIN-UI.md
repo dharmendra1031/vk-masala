@@ -9,8 +9,8 @@ Existing MVC/Razor and one shared admin.css. No frontend framework, additional d
 | 03 | Common form and feedback | PASS (48488161521) |
 | 04 | Login and dashboard | PASS (48488605732) |
 | 05 | Company settings | PASS (48489098547) |
-| 06 | User management | Pending CI |
-| 07 | Roles and permissions | Pending |
+| 06 | User management | PASS (48489949242) |
+| 07 | Roles and permissions | Pending CI |
 | 08 | Audit log | Pending |
 | 09 | Browser and regression acceptance | Pending |
 
@@ -33,3 +33,6 @@ CompanySettings is the sole source of the company name and uploaded logo. Curren
 
 ## Batch 06
 User list uses parameterized SQL search, active/inactive and internal-role filters, stable server-side paging (10/25/50, default 25) and matching count. Account actions use native disclosure; staff with users.view see the list and internal role filter labels but not write controls. Creation and password reset require server-side confirmation; edit keeps immutable username. Existing authorization, password hashing, CSRF, transaction, audit and session rules remain. No schema changes. Single-user editor lookups now filter by ID; other legacy callers of ListAsync are not paginated in this batch. HTTP tests cover filtering, invalid pagination, mismatch rejection and prior behavior; actual browser interactions remain batch 09.
+
+## Batch 07
+Role list has name and internal/external filters; permission role list has search and real grant counts, visible only to Super Admin. Assignment has local search and selection count; hidden roles retain selection, and bulk role assignment is intentionally not offered because Super Admin grants full access. Permission matrix columns come from database action names and supports multiple permission codes per module/action; only registered permissions appear. Select all/clear all change local selection until the existing confirmed save; settings edit/view dependency remains server-enforced. No schema, role write, permission grant, session or authorization changes. Future modules still require registered permissions and server-side policies. HTTP regression tests added; actual browser interaction pending batch 09.

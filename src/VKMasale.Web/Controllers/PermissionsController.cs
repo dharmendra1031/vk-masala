@@ -10,8 +10,13 @@ namespace VKMasale.Web.Controllers;
 public sealed class PermissionsController(UserStore store):Controller
 {
     [HttpGet("")]
-    public async Task<IActionResult> Index(CancellationToken ct)=>
-        View((await store.ListRolesAsync(ct)).Where(r=>r.IsInternal && r.Name!="SuperAdmin").ToList());
+    public async Task<IActionResult> Index(string? search,CancellationToken ct)
+    {
+        if(search?.Length>80) return BadRequest();
+        ViewData["Search"]=search;
+        return View((await store.ListRolesAsync(ct,true)).Where(r=>r.IsInternal && r.Name!="SuperAdmin" &&
+            (string.IsNullOrWhiteSpace(search)||r.Name.Contains(search.Trim(),StringComparison.OrdinalIgnoreCase))).ToList());
+    }
 
     [HttpGet("{id:int}")]
     public async Task<IActionResult> Edit(int id,CancellationToken ct)

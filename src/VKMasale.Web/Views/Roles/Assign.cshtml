@@ -7,10 +7,18 @@
 <section class="panel">
     <form method="post" action="/admin/roles/assign/@Model.User.Id" data-confirm="Save these role assignments and revoke the existing session?">
         @Html.AntiForgeryToken()
-        <div class="form-grid">
+        <div class="selection-toolbar" data-selection-tools hidden>
+            <div><label for="assignment-search">Search internal roles</label><input id="assignment-search" data-role-search placeholder="Role name" /></div>
+            <span role="status" data-selection-count>@Model.Selected.Count of @Model.Roles.Count selected</span>
+        </div>
+        <p class="muted" data-role-empty hidden>No matching roles. Clear the search to see all roles.</p>
+        <div class="role-choice-grid" data-role-options>
         @foreach(var role in Model.Roles)
         {
-            <label class="check-label"><input type="checkbox" name="roleIds" value="@role.Id" checked="@Model.Selected.Contains(role.Id)" /> @(role.Name=="SuperAdmin"?"Super Admin":role.Name)</label>
+            <label class="check-label role-choice" data-role-option>
+                <input type="checkbox" name="roleIds" value="@role.Id" checked="@Model.Selected.Contains(role.Id)" />
+                <span>@(role.Name=="SuperAdmin"?"Super Admin":role.Name) <small class="muted">@(role.Name=="SuperAdmin"?"Full access":role.IsSystem?"System role":"Custom role")</small></span>
+            </label>
         }
         </div>
         <p class="muted">Only internal staff roles are available here. Super Admin grants full administrative access. Other roles have basic dashboard access until permissions are configured. Saving revokes existing sessions.</p>

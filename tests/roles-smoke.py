@@ -17,6 +17,13 @@ page=get(a,"/admin/roles")
 def roleid(page,name):
     return re.search(r'data-role-id="(\d+)"><td>'+re.escape(name)+r'</td>',page).group(1)
 for name in ["Super Admin","Admin","Product Manager","Order Manager","Warehouse Manager","Delivery Manager","Finance Manager","Support Executive","Dealer","Customer","Marketing Partner"]: assert roleid(page,name)
+internal=get(a,"/admin/roles?type=internal")
+external_list=get(a,"/admin/roles?type=external")
+assert 'data-role-total="8"' in internal and 'data-role-total="3"' in external_list
+assert "Product Manager</td>" in internal and "Customer</td>" not in internal
+assert "Customer</td>" in external_list and "Product Manager</td>" not in external_list
+assert 'data-role-total="1"' in get(a,"/admin/roles?search=Product")
+assert 'data-role-total="0"' in get(a,"/admin/roles?search=NoSuchRole")
 product=roleid(page,"Product Manager")
 customer=roleid(page,"Customer")
 admin=roleid(page,"Super Admin")
@@ -32,6 +39,9 @@ assert roleid(get(a,"/admin/roles"),"Renamed Role")==custom
 page=get(a,"/admin/users?search=test_employee")
 uid=re.search(r'/admin/users/(\d+)/edit',page).group(1)
 own=re.search(r'/admin/users/(\d+)/edit',get(a,"/admin/users?search="+os.environ["VK_BOOTSTRAP_USERNAME"])).group(1)
+assignment=get(a,"/admin/roles/assign/"+uid)
+assert "data-role-search" in assignment and "data-selection-count" in assignment
+assert 'name="roleIds" value="'+customer+'"' not in assignment
 def assign(user,roles):
     return post(a,"/admin/roles/assign/"+user,{"roleIds":roles,"__RequestVerificationToken":t})
 denied(lambda:assign(own,[]),403)

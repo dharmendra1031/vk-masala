@@ -13,7 +13,15 @@ public sealed class RolesController(UserStore store):Controller
     private Guid Stamp=>Guid.Parse(User.FindFirstValue("security_stamp")!);
 
     [HttpGet("")]
-    public async Task<IActionResult> Index(CancellationToken ct)=>View(await store.ListRolesAsync(ct));
+    public async Task<IActionResult> Index(string? search,string? type,CancellationToken ct)
+    {
+        if(search?.Length>80 || type is not (null or "" or "internal" or "external")) return BadRequest();
+        ViewData["Search"]=search;
+        ViewData["Type"]=type;
+        var roles=await store.ListRolesAsync(ct);
+        return View(roles.Where(r=>(type!="internal"||r.IsInternal)&&(type!="external"||!r.IsInternal)&&
+            (string.IsNullOrWhiteSpace(search)||(r.Name=="SuperAdmin"?"Super Admin":r.Name).Contains(search.Trim(),StringComparison.OrdinalIgnoreCase))).ToList());
+    }
 
     [Authorize(Roles="SuperAdmin"),HttpPost("save"),ValidateAntiForgeryToken]
     public async Task<IActionResult> Save(int id,string? name,CancellationToken ct)

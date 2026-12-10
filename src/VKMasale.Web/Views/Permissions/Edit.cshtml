@@ -2,31 +2,37 @@
 @{
     Layout="_AdminLayout";
     ViewData["Title"]="Permissions";
+    var actions=Model.Permissions.Select(p=>p.ActionName).Distinct().OrderBy(a=>a=="View"?0:a=="Edit"?1:2).ThenBy(a=>a,StringComparer.OrdinalIgnoreCase).ToArray();
 }
 <div class="page-heading"><p class="eyebrow">Administration / Permissions</p><h1>Role permissions</h1><p class="muted">@Model.Role.Name</p></div>
 @if(TempData["Saved"] is string message){<p class="form-success" role="status">@message</p>}
 <section class="panel">
     <form method="post" action="/admin/permissions/@Model.Role.Id" data-confirm="Save these permissions and revoke affected staff sessions?">
         @Html.AntiForgeryToken()
-        <div class="user-table-wrap"><table class="user-table">
-            <thead><tr><th>Module</th><th>View</th><th>Edit</th></tr></thead>
+        <div class="selection-toolbar" data-selection-tools hidden>
+            <span role="status" data-selection-count>@Model.Selected.Count of @Model.Permissions.Count selected</span>
+            <div class="filter-actions"><button type="button" class="secondary-button" data-select-all>Select all</button><button type="button" class="secondary-button" data-clear-all>Clear all</button></div>
+        </div>
+        <div class="user-table-wrap"><table class="user-table permission-matrix">
+            <thead><tr><th scope="col">Module</th>@foreach(var action in actions){<th scope="col">@action</th>}</tr></thead>
             <tbody>
             @foreach(var module in Model.Permissions.GroupBy(p=>p.ModuleName))
             {
-                <tr><td>@module.Key</td>
-                @foreach(var action in new[]{"View","Edit"})
+                <tr><th scope="row">@module.Key</th>
+                @foreach(var action in actions)
                 {
-                    var p=module.FirstOrDefault(x=>x.ActionName==action);
+                    var items=module.Where(x=>x.ActionName==action).ToArray();
                     <td>
-                    @if(p is not null)
+                    @foreach(var p in items)
                     {
-                        <input type="checkbox" name="permissionIds" value="@p.Id" data-permission="@p.Code" aria-label="@(module.Key+" "+action)" checked="@Model.Selected.Contains(p.Id)" />
+                        <label class="permission-choice"><input type="checkbox" name="permissionIds" value="@p.Id" data-permission="@p.Code" aria-label="@p.Code" checked="@Model.Selected.Contains(p.Id)" />@if(items.Length>1){<span>@p.Code</span>}</label>
                     }
-                    else { <span class="muted">—</span> }
+                    @if(items.Length==0){<span class="muted">—</span>}
                     </td>
                 }
                 </tr>
             }
+            @if(Model.Permissions.Count==0){<tr><td class="empty-state">No configurable permissions are registered.</td></tr>}
             </tbody>
         </table></div>
         <p class="muted">No permissions are granted by default. Settings edit requires view. User and role changes, password resets, role assignment and permission administration remain exclusive to Super Admin. Saving revokes affected staff sessions.</p>
