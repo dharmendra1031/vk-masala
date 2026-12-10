@@ -1,5 +1,5 @@
 """Real Chromium keyboard and layout acceptance using temporary CI records."""
-import os, pathlib
+import os, pathlib, base64, re
 from playwright.sync_api import sync_playwright, expect
 base="http://127.0.0.1:5082"
 screens=pathlib.Path("artifacts/admin-ui")
@@ -86,8 +86,28 @@ with sync_playwright() as pw:
     page.locator("#Address").fill("Line 1")
     page.locator("#Address").press("Enter")
     assert page.locator("#Address").input_value().endswith("\n")
+    # Native upload stays accessible, keeps the existing validation and previews locally.
+    upload=page.locator("#logoFile")
+    expect(upload).to_have_attribute("aria-describedby","logo-help")
+    upload.set_input_files({"name":"preview.png","mimeType":"image/png","buffer":base64.b64decode("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jP1sAAAAASUVORK5CYII=")})
+    expect(page.locator("#logo-preview")).to_be_visible()
+    expect(page.locator("#logo-preview")).to_have_attribute("src",re.compile("^blob:"))
+    upload.set_input_files({"name":"oversize.png","mimeType":"image/png","buffer":b"0"*1048577})
+    assert not upload.evaluate("el=>el.validity.valid")
+    upload.set_input_files([])
+    assert upload.evaluate("el=>el.validity.valid")
     go("/admin/permissions")
     permission_url=page.get_by_role("link",name="Configure permissions").first.get_attribute("href")
+    go(permission_url)
+    edit_permission=page.locator('[data-permission="settings.edit"]')
+    view_permission=page.locator('[data-permission="settings.view"]')
+    page.locator("[data-clear-all]").click()
+    edit_permission.check()
+    expect(view_permission).to_be_checked()
+    expect(edit_permission.locator("xpath=ancestor::td")).to_have_css("background-color","rgb(239, 246, 255)")
+    view_permission.uncheck()
+    expect(edit_permission).not_to_be_checked()
+    # Leave without saving: permission changes are only local to this browser page.
     routes=["preview","settings","users","users/create","roles","permissions","audit",
             edit_url.removeprefix("/admin/"),assign_url.removeprefix("/admin/"),
             reset_url.removeprefix("/admin/"),permission_url.removeprefix("/admin/")]
@@ -96,6 +116,9 @@ with sync_playwright() as pw:
         for route in routes:
             go("/admin/"+route)
             check_width()
+            if route=="settings":
+                columns=page.locator(".settings-panel .form-grid").first.evaluate("el=>getComputedStyle(el).gridTemplateColumns.split(' ').length")
+                assert columns=={1440:4,768:2,390:1}[width],(width,columns)
             if width<=900:
                 expect(page.locator("#admin-sidebar")).to_be_hidden()
             # Table overflow belongs to its own scroll region; labels and status must not split into individual letters.

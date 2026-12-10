@@ -225,9 +225,17 @@ form[aria-busy=true] :is(button,input)[aria-disabled=true] { opacity: .65; curso
 .brand-logo { width:100%; height:100%; object-fit:contain; }
 .brand-copy { min-width:0; overflow-wrap:anywhere; }
 .brand-initials { font-size:inherit; }
-.logo-settings .logo-preview-area { min-height:110px; padding:12px; border:1px dashed var(--control-border); border-radius:var(--radius); display:flex; flex-direction:column; align-items:flex-start; justify-content:center; gap:8px; margin-bottom:12px; }
-.logo-settings .company-logo { max-width:min(240px,100%); max-height:120px; object-fit:contain; }
-.logo-settings input[type=file] { margin-bottom:8px; }
+.logo-settings { display:grid; grid-template-columns:minmax(0,200px) minmax(0,1fr); gap:8px 16px; align-items:start; }
+.logo-settings > label { grid-column:1/-1; margin:0; }
+.logo-settings .logo-preview-area { min-height:80px; padding:8px; border:1px dashed var(--control-border); border-radius:var(--radius); display:flex; flex-direction:column; align-items:flex-start; justify-content:center; gap:4px; min-width:0; }
+.logo-settings .company-logo { max-width:100%; max-height:72px; object-fit:contain; margin:0; }
+.logo-settings .check-label { min-height:32px; margin:0; font-size:13px; }
+.logo-upload-control { min-width:0; }
+.logo-settings input[type=file] { padding:4px; margin-bottom:6px; }
+.logo-settings input[type=file]::file-selector-button { font:inherit; font-weight:600; color:var(--text); background:#f1f5f9; border:0; border-radius:4px; padding:6px 10px; margin-right:8px; cursor:pointer; }
+.logo-settings input[type=file]:disabled::file-selector-button { cursor:default; }
+.logo-upload-control .muted { font-size:12px; }
+@media(max-width:600px){ .logo-settings { grid-template-columns:minmax(0,1fr); } }
 
 /* Batch 06: compact user administration. Native details keep actions keyboard-accessible. */
 .user-heading { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; }
@@ -275,6 +283,9 @@ form[aria-busy=true] :is(button,input)[aria-disabled=true] { opacity: .65; curso
 
 /* Common form and list finishing: shared controls, visible focus and predictable spacing. */
 .settings-fieldset { border:0; padding:0; margin:0; min-width:0; }
+.settings-panel .form-grid { gap:12px 16px; margin:12px 0 0; }
+@media(min-width:1200px){ .settings-panel .form-grid { grid-template-columns:repeat(4,minmax(0,1fr)); } }
+.settings-panel .form-grid + .muted { margin-top:12px; font-size:13px; }
 :where(.user-filters,.role-filters,.audit-filters,.selection-toolbar) :is(input:not([type=hidden]),select) { width:100%; }
 :where(.user-filters,.role-filters,.audit-filters) { padding-bottom:16px; border-bottom:1px solid var(--border); }
 :where(.user-filters,.role-filters,.audit-filters) label { font-size:13px; }
@@ -305,8 +316,12 @@ form[aria-busy=true] :is(button,input)[aria-disabled=true] { opacity: .65; curso
 .user-table { min-width: 620px; }
 .user-table:has(thead th:nth-child(6)) { min-width: 760px; }
 .dashboard-grid .user-table { min-width: 490px; }
-.permission-matrix { min-width: 0; }
-.permission-matrix th { white-space: normal; }
+.user-table.permission-matrix { min-width:0; }
+.permission-matrix th { white-space:normal; min-width:100px; }
+.permission-matrix th:first-child { min-width:136px; }
+.permission-matrix td:has(input:checked) { background:#eff6ff; }
+.permission-choice { min-width:44px; min-height:44px; cursor:pointer; }
+.permission-choice input { margin:0; flex-shrink:0; }
 .user-table .activity-status { white-space: nowrap; }
 .user-table td a { overflow-wrap: normal; }
 .table-scroll-hint { margin: 6px 0 0; color: var(--muted); font-size: 12px; }

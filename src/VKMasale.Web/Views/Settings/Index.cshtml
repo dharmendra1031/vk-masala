@@ -37,9 +37,11 @@
                     <span id="logo-empty" class="muted">No logo uploaded</span>
                 }
                 </div>
-                <input type="file" id="logoFile" name="logoFile" accept="image/png,image/jpeg,image/webp" />
-                @Html.ValidationMessage("logoFile")
-                <p class="muted">PNG, JPEG or WebP, up to 1 MB. The original aspect ratio is preserved.</p>
+                <div class="logo-upload-control">
+                    <input type="file" id="logoFile" name="logoFile" accept="image/png,image/jpeg,image/webp" aria-describedby="logo-help" />
+                    @Html.ValidationMessage("logoFile")
+                    <p id="logo-help" class="muted">PNG, JPEG or WebP, up to 1 MB. The original aspect ratio is preserved.</p>
+                </div>
             </div>
         </div>
     </section>
