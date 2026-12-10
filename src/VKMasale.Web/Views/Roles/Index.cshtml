@@ -5,6 +5,8 @@
 }
 <div class="page-heading"><p class="eyebrow">Administration / Roles</p><h1>Role management</h1><p class="muted">Manage staff roles and view reserved business account roles.</p></div>
 @if(TempData["Saved"] is string message){<p class="form-success" role="status">@message</p>}
+@if(User.IsInRole("SuperAdmin"))
+{
 <section class="panel settings-panel">
     <h2>Add internal role</h2>
     <form method="post" action="/admin/roles/save" class="user-search">
@@ -14,6 +16,7 @@
         <button type="submit" class="primary-button">Add role</button>
     </form>
 </section>
+}
 <section class="panel">
     <div class="user-table-wrap"><table class="user-table">
         <thead><tr><th>Role</th><th>Account type</th><th>Users</th><th>Actions</th></tr></thead>
@@ -22,7 +25,7 @@
         {
             <tr data-role-id="@role.Id"><td>@(role.Name=="SuperAdmin"?"Super Admin":role.Name)</td><td>@(role.IsInternal?"Internal staff":"External account")</td><td>@role.UserCount</td><td>
             @if(role.IsSystem){<span class="muted">System role</span>}
-            else
+            else if(User.IsInRole("SuperAdmin"))
             {
                 <form method="post" action="/admin/roles/save" class="user-search">
                     @Html.AntiForgeryToken()
@@ -35,5 +38,5 @@
         }
         </tbody>
     </table></div>
-    <p class="muted">System roles cannot be renamed or deleted. Assign staff roles from User management. Permissions are configured in the next feature.</p>
+    <p class="muted">System roles cannot be renamed or deleted. Assign staff roles from User management. Permissions are configured separately.</p>
 </section>

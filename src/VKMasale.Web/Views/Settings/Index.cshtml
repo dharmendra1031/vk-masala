@@ -3,15 +3,18 @@
 @{
     Layout = "_AdminLayout";
     ViewData["Title"] = "Settings";
+    var canEdit=VKMasale.Web.PermissionAccess.Can(User,"settings.edit");
 }
 <div class="page-heading"><p class="eyebrow">Administration / Settings</p><h1>Settings</h1><p class="muted">Manage company information and general preferences.</p></div>
 @if (TempData["Saved"] is string message)
 {
     <p class="form-success" role="status">@message</p>
 }
+@if(!canEdit){<p class="muted">Read-only access</p>}
 <form method="post" action="/admin/settings" enctype="multipart/form-data">
     @Html.AntiForgeryToken()
     <div asp-validation-summary="All" class="form-errors" role="alert"></div>
+    <fieldset disabled="@(!canEdit)" style="border:0;padding:0;margin:0;min-width:0">
     <section class="panel settings-panel">
         <h2>Company information</h2>
         <div class="form-grid">
@@ -47,5 +50,6 @@
         </div>
         <p class="muted">Preferences are saved now; localization and report formatting will be applied as those features are developed.</p>
     </section>
-    <div class="form-actions"><button type="submit" class="primary-button">Save settings</button></div>
+    </fieldset>
+    @if(canEdit){<div class="form-actions"><button type="submit" class="primary-button">Save settings</button></div>}
 </form>

@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Identity;
 using VKMasale.Data;
+using VKMasale.Web;
 using VKMasale.Web.Controllers;
 
 var checkDatabase = args.Contains("--check-db", StringComparer.Ordinal);
@@ -85,10 +86,19 @@ builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationSc
             if(int.TryParse(context.Principal?.FindFirstValue(ClaimTypes.NameIdentifier),out var id) &&
                 Guid.TryParse(context.Principal?.FindFirstValue("security_stamp"),out var stamp) &&
                 context.HttpContext.RequestServices.GetService<UserStore>() is {} store)
+            {
                 valid=await store.IsSessionValidAsync(id,stamp,context.HttpContext.RequestAborted);
+                if(valid && context.Principal?.Identity is ClaimsIdentity identity && !context.Principal.IsInRole("SuperAdmin"))
+                {
+                    foreach(var claim in identity.FindAll(PermissionAccess.ClaimType).ToArray()) identity.RemoveClaim(claim);
+                    foreach(var code in await store.ReadPermissionsAsync(id,stamp,context.HttpContext.RequestAborted))
+                        identity.AddClaim(new Claim(PermissionAccess.ClaimType,code));
+                }
+            }
         }
         catch(Exception ex) when(!context.HttpContext.RequestAborted.IsCancellationRequested)
         {
+            valid=false;
             context.HttpContext.RequestServices.GetRequiredService<ILoggerFactory>()
                 .CreateLogger("SessionValidation").LogError(ex,"Session validation failed.");
         }
@@ -99,7 +109,11 @@ builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationSc
         }
     };
 });
-builder.Services.AddAuthorization();
+builder.Services.AddAuthorization(options =>
+{
+    foreach(var code in PermissionAccess.Codes)
+        options.AddPolicy(code,policy=>policy.RequireAuthenticatedUser().RequireAssertion(ctx=>PermissionAccess.Can(ctx.User,code)));
+});
 builder.Services.AddRateLimiter(options =>
 {
     options.RejectionStatusCode=429;

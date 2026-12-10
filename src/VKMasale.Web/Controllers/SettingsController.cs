@@ -5,7 +5,7 @@ using VKMasale.Data;
 
 namespace VKMasale.Web.Controllers;
 
-[Authorize(Roles="SuperAdmin")]
+[Authorize(Policy="settings.view")]
 public sealed class SettingsController( IServiceProvider services, ILogger<SettingsController> logger) : Controller
 {
     private CompanySettingsStore? Store => services.GetService<CompanySettingsStore>();
@@ -27,6 +27,7 @@ public sealed class SettingsController( IServiceProvider services, ILogger<Setti
         }
     }
 
+    [Authorize(Policy="settings.edit")]
     [HttpPost, ValidateAntiForgeryToken, RequestSizeLimit(2_097_152)]
     public async Task<IActionResult> Index(CompanySettings model, IFormFile? logoFile, bool removeLogo, CancellationToken ct)
     {

@@ -1,0 +1,15 @@
+@model List<VKMasale.Data.ManagedRole>
+@{
+    Layout="_AdminLayout";
+    ViewData["Title"]="Permissions";
+}
+<div class="page-heading"><p class="eyebrow">Administration / Permissions</p><h1>Permission management</h1><p class="muted">Select an internal role to manage available module permissions.</p></div>
+<section class="panel">
+    <p class="muted">Super Admin has all available permissions and exclusive security administration rights. External roles are not configurable here.</p>
+    <div class="user-table-wrap"><table class="user-table"><thead><tr><th>Role</th><th>Users</th><th>Actions</th></tr></thead><tbody>
+        @foreach(var role in Model)
+        {
+            <tr><td>@role.Name</td><td>@role.UserCount</td><td><a href="/admin/permissions/@role.Id">Configure permissions</a></td></tr>
+        }
+    </tbody></table></div>
+</section>

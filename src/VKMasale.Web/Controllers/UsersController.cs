@@ -7,7 +7,7 @@ using VKMasale.Web.Models;
 
 namespace VKMasale.Web.Controllers;
 
-[Authorize(Roles="SuperAdmin")]
+[Authorize(Policy="users.view")]
 [Route("admin/users")]
 public sealed class UsersController(UserStore store,IPasswordHasher<string> hasher,ILogger<UsersController> logger):Controller
 {
@@ -19,10 +19,10 @@ public sealed class UsersController(UserStore store,IPasswordHasher<string> hash
         return View(await store.ListAsync(search,ct));
     }
 
-    [HttpGet("create")]
+    [Authorize(Roles="SuperAdmin"),HttpGet("create")]
     public IActionResult Create()=>View("Editor",new UserManagementInput());
 
-    [HttpGet("{id:int}/edit")]
+    [Authorize(Roles="SuperAdmin"),HttpGet("{id:int}/edit")]
     public async Task<IActionResult> Edit(int id,CancellationToken ct)
     {
         var user=(await store.ListAsync(null,ct)).SingleOrDefault(x=>x.Id==id);
@@ -30,7 +30,7 @@ public sealed class UsersController(UserStore store,IPasswordHasher<string> hash
             {Id=user.Id,Username=user.Username,DisplayName=user.DisplayName});
     }
 
-    [HttpPost("save"),ValidateAntiForgeryToken]
+    [Authorize(Roles="SuperAdmin"),HttpPost("save"),ValidateAntiForgeryToken]
     public async Task<IActionResult> Save(UserManagementInput model,CancellationToken ct)
     {
         if(model.Id<0) return BadRequest();
@@ -57,14 +57,14 @@ public sealed class UsersController(UserStore store,IPasswordHasher<string> hash
         return Finish(result);
     }
 
-    [HttpPost("{id:int}/status"),ValidateAntiForgeryToken]
+    [Authorize(Roles="SuperAdmin"),HttpPost("{id:int}/status"),ValidateAntiForgeryToken]
     public async Task<IActionResult> Status(int id,bool active,CancellationToken ct)
     {
         if(!ModelState.IsValid) return BadRequest();
         return Finish(await Write("status",id,null,null,null,active,ct));
     }
 
-    [HttpGet("{id:int}/reset")]
+    [Authorize(Roles="SuperAdmin"),HttpGet("{id:int}/reset")]
     public async Task<IActionResult> Reset(int id,CancellationToken ct)
     {
         if(id==ActorId) return Forbid();
@@ -73,7 +73,7 @@ public sealed class UsersController(UserStore store,IPasswordHasher<string> hash
             {Id=id,Username=user.Username,DisplayName=user.DisplayName});
     }
 
-    [HttpPost("{id:int}/reset"),ValidateAntiForgeryToken]
+    [Authorize(Roles="SuperAdmin"),HttpPost("{id:int}/reset"),ValidateAntiForgeryToken]
     public async Task<IActionResult> Reset(int id,string? password,CancellationToken ct)
     {
         if(id==ActorId) return Forbid();

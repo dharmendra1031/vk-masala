@@ -5,7 +5,7 @@ using VKMasale.Data;
 
 namespace VKMasale.Web.Controllers;
 
-[Authorize(Roles="SuperAdmin")]
+[Authorize(Policy="roles.view")]
 [Route("admin/roles")]
 public sealed class RolesController(UserStore store):Controller
 {
@@ -15,7 +15,7 @@ public sealed class RolesController(UserStore store):Controller
     [HttpGet("")]
     public async Task<IActionResult> Index(CancellationToken ct)=>View(await store.ListRolesAsync(ct));
 
-    [HttpPost("save"),ValidateAntiForgeryToken]
+    [Authorize(Roles="SuperAdmin"),HttpPost("save"),ValidateAntiForgeryToken]
     public async Task<IActionResult> Save(int id,string? name,CancellationToken ct)
     {
         name=name?.Trim();
@@ -25,7 +25,7 @@ public sealed class RolesController(UserStore store):Controller
         return Finish(await store.WriteRoleAsync(Actor,Stamp,id,name,null,ct),"/admin/roles");
     }
 
-    [HttpGet("assign/{id:int}")]
+    [Authorize(Roles="SuperAdmin"),HttpGet("assign/{id:int}")]
     public async Task<IActionResult> Assign(int id,CancellationToken ct)
     {
         if(id==Actor) return Forbid();
@@ -33,7 +33,7 @@ public sealed class RolesController(UserStore store):Controller
         return assignment is null?NotFound():View(assignment);
     }
 
-    [HttpPost("assign/{id:int}"),ValidateAntiForgeryToken]
+    [Authorize(Roles="SuperAdmin"),HttpPost("assign/{id:int}"),ValidateAntiForgeryToken]
     public async Task<IActionResult> Assign(int id,int[]? roleIds,CancellationToken ct)
     {
         if(!ModelState.IsValid || (roleIds?.Length??0)>100) return BadRequest();
