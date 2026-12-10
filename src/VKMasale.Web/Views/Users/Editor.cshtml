@@ -1,0 +1,23 @@
+@model VKMasale.Web.Models.UserManagementInput
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+@{
+    Layout="_AdminLayout";
+    ViewData["Title"]="Users";
+}
+<div class="page-heading"><p class="eyebrow">Administration / Users</p><h1>@(Model.Id==0?"Add user":"Edit user")</h1></div>
+<section class="panel">
+    <form method="post" action="/admin/users/save">
+        @Html.AntiForgeryToken()
+        <input asp-for="Id" type="hidden" />
+        <div asp-validation-summary="All" class="form-errors" role="alert"></div>
+        <div class="form-grid">
+            <div><label asp-for="DisplayName">Full name *</label><input asp-for="DisplayName" required maxlength="150" /></div>
+            <div><label asp-for="Username">Username *</label>
+                @if(Model.Id==0){<input asp-for="Username" required maxlength="80" autocomplete="off" />}
+                else{<input asp-for="Username" readonly />}
+            </div>
+            @if(Model.Id==0){<div><label asp-for="Password">Initial password *</label><input name="Password" id="Password" type="password" required minlength="12" maxlength="128" autocomplete="new-password" /><p class="muted">Minimum 12 characters.</p></div>}
+        </div>
+        <div class="form-actions user-actions"><a href="/admin/users" class="logout-button">Cancel</a><button type="submit" class="primary-button">Save user</button></div>
+    </form>
+</section>

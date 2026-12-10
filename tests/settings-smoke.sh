@@ -12,4 +12,5 @@ for attempt in $(seq 1 30); do
 done
 test "$ready" = 1
 python3 tests/settings-smoke.py
+python3 tests/users-smoke.py
 python3 tests/auth-smoke.py

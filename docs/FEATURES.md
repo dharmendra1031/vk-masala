@@ -1,14 +1,14 @@
 # Feature tracker — V2.0
 
-F001–F003 passed CI, latest F003 run 48246879471. F004 secure admin login is implemented pending CI. Completed: 3/63.
+F001–F004 passed CI, latest F004 run 48250235367. F005 is implemented pending CI. Completed: 4/63.
 
 | ID | Feature | Status |
 |---|---|---|
 | F001 | Project & Database Foundation | Complete |
 | F002 | Common Admin UI Layout | Complete |
 | F003 | Company & General Settings | Complete |
-| F004 | Authentication & Login | Pending CI (admin login scope) |
-| F005 | User Management | Pending |
+| F004 | Authentication & Login | Complete (admin login scope; remaining account functions tracked in F004-AUTH.md) |
+| F005 | User Management | Pending CI |
 | F006 | Role Management | Pending |
 | F007 | Permission Management | Pending |
 | F008 | Audit Log | Pending |

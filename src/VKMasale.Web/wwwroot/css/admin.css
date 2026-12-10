@@ -77,3 +77,14 @@ h3 { font-size: 15px; margin: 0 0 6px; }
 .login-form .primary-button { width: 100%; }
 .account-actions { display: flex; align-items: center; gap: 10px; font-size: 13px; }
 .logout-button { border: 1px solid var(--border); border-radius: 5px; background: white; padding: 6px 10px; cursor: pointer; font: inherit; }
+
+.user-toolbar,.user-search,.user-actions { display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+.user-toolbar { justify-content:space-between; margin-bottom:18px; }
+.user-search input { border:1px solid var(--border); border-radius:6px; padding:8px; font:inherit; max-width:100%; }
+.user-table-wrap { overflow-x:auto; }
+.user-table { width:100%; border-collapse:collapse; text-align:left; font-size:14px; }
+.user-table th,.user-table td { padding:12px 9px; border-bottom:1px solid var(--border); vertical-align:middle; }
+.user-table th { background:var(--background); white-space:nowrap; }
+.user-table .user-actions { min-width:180px; }
+a.primary-button,a.logout-button { text-decoration:none; display:inline-block; }
+.user-table-wrap + p { margin-top:14px; }

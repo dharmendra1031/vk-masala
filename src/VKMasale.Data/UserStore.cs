@@ -6,7 +6,7 @@ namespace VKMasale.Data;
 public sealed record LoginUser(int Id, string Username, string DisplayName, string PasswordHash,
     bool IsActive, int FailedAttempts, DateTime? LockedUntilUtc, Guid SecurityStamp, bool IsSuperAdmin);
 
-public sealed class UserStore(SqlConnectionFactory factory)
+public sealed partial class UserStore(SqlConnectionFactory factory)
 {
     public async Task<bool> BootstrapAsync(string username, string hash, CancellationToken ct = default)
     {

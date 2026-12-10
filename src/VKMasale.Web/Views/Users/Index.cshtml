@@ -1,0 +1,32 @@
+@model List<VKMasale.Data.ManagedUser>
+@{
+    Layout="_AdminLayout";
+    ViewData["Title"]="Users";
+    var actorId=User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
+}
+<div class="page-heading"><p class="eyebrow">Administration / Users</p><h1>User management</h1><p class="muted">Manage internal user accounts.</p></div>
+@if(TempData["Saved"] is string message){<p class="form-success" role="status">@message</p>}
+<section class="panel">
+    <div class="user-toolbar">
+        <form method="get" action="/admin/users" class="user-search"><label for="search">Search users</label><input id="search" name="search" value="@ViewData["Search"]" maxlength="150" placeholder="Name or username" /><button type="submit" class="logout-button">Search</button></form>
+        <a href="/admin/users/create" class="primary-button">Add user</a>
+    </div>
+    <div class="user-table-wrap"><table class="user-table">
+        <thead><tr><th>Name</th><th>Username</th><th>Role</th><th>Status</th><th>Last login (UTC)</th><th>Actions</th></tr></thead>
+        <tbody>
+        @foreach(var user in Model)
+        {
+            <tr><td>@user.DisplayName</td><td>@user.Username</td><td>@(user.IsSuperAdmin?"Super Admin":"Not assigned")</td><td>@(user.IsActive?"Active":"Inactive")</td><td>@(user.LastLoginUtc?.ToString("yyyy-MM-dd HH:mm") ?? "Never")</td>
+            <td><div class="user-actions"><a href="/admin/users/@user.Id/edit">Edit</a>
+                @if(user.Id.ToString()!=actorId)
+                {
+                    <a href="/admin/users/@user.Id/reset">Reset password</a>
+                    <form method="post" action="/admin/users/@user.Id/status">@Html.AntiForgeryToken()<input type="hidden" name="active" value="@(user.IsActive?"false":"true")" /><button class="logout-button" type="submit">@(user.IsActive?"Deactivate":"Activate")</button></form>
+                }
+            </div></td></tr>
+        }
+        @if(Model.Count==0){<tr><td colspan="6">No users found.</td></tr>}
+        </tbody>
+    </table></div>
+    <p class="muted">New users start inactive and without a role. Role assignment will be available in F006.</p>
+</section>
