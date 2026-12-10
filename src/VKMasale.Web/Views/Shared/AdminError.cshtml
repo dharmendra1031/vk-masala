@@ -1,15 +1,18 @@
 @model VKMasale.Web.AdminErrorModel
+@inject VKMasale.Web.CompanyBranding Branding
+@{ var brand=await Branding.ReadAsync(Context.RequestAborted); }
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Unable to continue | VK Masale</title>
+    <title>Unable to continue | @brand.Name</title>
     <link rel="stylesheet" href="/css/admin.css" />
+    <script src="/js/admin.js" defer></script>
 </head>
 <body class="login-body">
     <main class="panel error-panel">
-        <div class="login-brand"><span class="brand-mark" aria-hidden="true">VK</span><strong>VK Masale</strong></div>
+        <div class="login-brand">@await Html.PartialAsync("_BrandMark",brand)<strong>@brand.Name</strong></div>
         <p class="error-code">Request status @Model.Status</p>
         <h1>Unable to continue</h1>
         <p>@Model.Message</p>

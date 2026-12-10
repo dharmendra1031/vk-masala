@@ -148,3 +148,43 @@ document.querySelectorAll("[data-password-toggle]").forEach(button => {
         button.setAttribute("aria-pressed",String(visible));
     });
 });
+
+/* Shared logo fallback and local upload preview. */
+document.querySelectorAll(".brand-logo").forEach(image=>{
+    const fallback=()=>{
+        image.hidden=true;
+        const mark=image.closest(".brand-mark");
+        mark?.classList.remove("brand-image");
+        const initials=mark?.querySelector(".brand-initials");
+        if(initials) initials.hidden=false;
+    };
+    image.addEventListener("error",fallback);
+    if(image.complete&&!image.naturalWidth) fallback();
+});
+(() => {
+    const file=document.getElementById("logoFile");
+    const preview=document.getElementById("logo-preview");
+    if(!file||!preview) return;
+    const empty=document.getElementById("logo-empty");
+    const saved=preview.getAttribute("src");
+    let objectUrl=null;
+    const release=()=>{if(objectUrl){URL.revokeObjectURL(objectUrl);objectUrl=null;}};
+    file.addEventListener("change",()=>{
+        release();
+        file.setCustomValidity("");
+        const selected=file.files?.[0];
+        if(selected && selected.size>1048576) file.setCustomValidity("Logo must be 1 MB or smaller.");
+        else if(selected && selected.type && !["image/png","image/jpeg","image/webp"].includes(selected.type))
+            file.setCustomValidity("Choose a PNG, JPEG or WebP image.");
+        if(selected&&file.validity.valid){
+            objectUrl=URL.createObjectURL(selected);
+            preview.src=objectUrl; preview.hidden=false;
+            if(empty)empty.hidden=true;
+        } else {
+            if(saved)preview.src=saved; else preview.removeAttribute("src");
+            preview.hidden=!saved;
+            if(empty)empty.hidden=!!saved;
+        }
+    });
+    window.addEventListener("pagehide",release);
+})();

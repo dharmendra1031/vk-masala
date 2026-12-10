@@ -1,0 +1,8 @@
+@model VKMasale.Web.CompanyBrand
+<span class="brand-mark @(Model.HasLogo?"brand-image":"")" aria-hidden="true">
+    @if(Model.HasLogo)
+    {
+        <img src="/branding/logo" alt="" class="brand-logo" />
+    }
+    <span class="brand-initials" hidden="@Model.HasLogo">@Model.Initials</span>
+</span>

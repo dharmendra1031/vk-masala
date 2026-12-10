@@ -16,28 +16,35 @@
     <div asp-validation-summary="All" class="form-errors" role="alert"></div>
     <fieldset disabled="@(!canEdit)" style="border:0;padding:0;margin:0;min-width:0">
     <section class="panel settings-panel">
-        <h2>Company information</h2>
+        <h2>Company information</h2><p class="muted">Your company name and logo are shared across all application screens.</p>
         <div class="form-grid">
             <div><label asp-for="CompanyName">Company name *</label><input asp-for="CompanyName" maxlength="150" required /><span asp-validation-for="CompanyName"></span></div>
             <div><label asp-for="GstNumber">GSTIN</label><input asp-for="GstNumber" maxlength="15" /><span asp-validation-for="GstNumber"></span></div>
             <div><label asp-for="ContactNumber">Contact number</label><input asp-for="ContactNumber" type="tel" maxlength="25" /><span asp-validation-for="ContactNumber"></span></div>
             <div><label asp-for="Email">Email</label><input asp-for="Email" type="email" maxlength="254" /><span asp-validation-for="Email"></span></div>
             <div class="form-wide"><label asp-for="Address">Company address</label><textarea asp-for="Address" rows="3" maxlength="500"></textarea><span asp-validation-for="Address"></span></div>
-            <div class="form-wide">
+            <div class="form-wide logo-settings">
                 <label for="logoFile">Company logo</label>
+                <div class="logo-preview-area">
                 @if (ViewData["Logo"] is string logo)
                 {
-                    <img class="company-logo" src="@logo" alt="Saved company logo" />
+                    <img class="company-logo" id="logo-preview" src="@logo" alt="Saved company logo" />
                     <label class="check-label"><input type="checkbox" name="removeLogo" value="true" /> Remove current logo</label>
                 }
-                <input type="file" id="logoFile" name="logoFile" accept="image/png,image/jpeg" />
+                else
+                {
+                    <img class="company-logo" id="logo-preview" alt="Logo preview" hidden />
+                    <span id="logo-empty" class="muted">No logo uploaded</span>
+                }
+                </div>
+                <input type="file" id="logoFile" name="logoFile" accept="image/png,image/jpeg,image/webp" />
                 @Html.ValidationMessage("logoFile")
-                <p class="muted">PNG or JPEG, up to 1 MB.</p>
+                <p class="muted">PNG, JPEG or WebP, up to 1 MB. The original aspect ratio is preserved.</p>
             </div>
         </div>
     </section>
     <section class="panel settings-panel">
-        <h2>General preferences</h2>
+        <h2>General preferences</h2><p class="muted">Set the default regional and financial preferences.</p>
         <div class="form-grid">
             <div><label asp-for="DefaultLanguage">Default language</label><select asp-for="DefaultLanguage"><option value="en">English</option><option value="hi">Hindi (हिन्दी)</option></select><span asp-validation-for="DefaultLanguage"></span></div>
             <div><label for="currency">Currency</label><input id="currency" value="INR (₹)" readonly /></div>

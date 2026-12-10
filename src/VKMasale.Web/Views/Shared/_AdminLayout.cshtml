@@ -1,4 +1,6 @@
+@inject VKMasale.Web.CompanyBranding Branding
 @{
+    var brand = await Branding.ReadAsync(Context.RequestAborted);
     var pageTitle = ViewData["Title"] as string ?? "Dashboard";
     var isAdmin = User.IsInRole("SuperAdmin");
     var canSettings = VKMasale.Web.PermissionAccess.Can(User,"settings.view");
@@ -20,7 +22,7 @@
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>@pageTitle | VK Masale</title>
+    <title>@pageTitle | @brand.Name</title>
     <link rel="stylesheet" href="/css/admin.css" />
     <script src="/js/admin.js" defer></script>
 </head>
@@ -28,7 +30,7 @@
     <a class="skip-link" href="#main-content">Skip to content</a>
     <div class="admin-shell" id="admin-shell">
         <aside class="sidebar" id="admin-sidebar">
-            <div class="brand"><span class="brand-mark" aria-hidden="true">VK</span><span class="brand-copy">VK Masale<small>Administration</small></span></div>
+            <div class="brand">@await Html.PartialAsync("_BrandMark",brand)<span class="brand-copy">@brand.Name<small>Administration</small></span></div>
             <nav aria-label="Admin navigation" id="admin-navigation">
                 @for(var i=0;i<menu.Length;i++)
                 {
@@ -75,7 +77,7 @@
             <main id="main-content" class="content" tabindex="-1">
                 @RenderBody()
             </main>
-            <footer class="footer">VK Masale · Administration</footer>
+            <footer class="footer">@brand.Name · Administration</footer>
         </div>
     </div>
 </body>

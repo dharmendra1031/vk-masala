@@ -67,6 +67,7 @@ if (bootstrap)
     }
 }
 
+builder.Services.AddScoped<CompanyBranding>();
 builder.Services.AddSingleton<IPasswordHasher<string>>(hasher);
 builder.Services.AddSingleton(new LoginDummyHash(hasher.HashPassword("dummy",Guid.NewGuid().ToString())));
 builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme).AddCookie(options =>

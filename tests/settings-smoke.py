@@ -38,11 +38,37 @@ assert 'value="VK Test Company"' in page and re.search(r'<option[^>]*value="hi"[
 fields["__RequestVerificationToken"]=token(page)
 assert "field is required" in post({**fields,"CompanyName":""}).lower()
 assert "VK Test Company" in get()
-assert "Upload a PNG or JPEG image." in post(fields,b"invalid image")
+assert "Upload a PNG, JPEG or WebP image." in post(fields,b"invalid image")
 png=base64.b64decode("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aY9sAAAAASUVORK5CYII=")
 assert "Settings saved successfully." in post(fields,png)
 page=get()
-assert "data:image/png;base64," in page
+assert 'src="/branding/logo"' in page
+def public_logo(expected,typ):
+    with urllib.request.urlopen("http://127.0.0.1:5082/branding/logo") as r:
+        assert r.headers.get_content_type()==typ and r.read()==expected
+        assert r.headers["Cache-Control"]=="no-store"
+        assert r.headers["X-Content-Type-Options"]=="nosniff"
+public_logo(png,"image/png")
+with urllib.request.urlopen("http://127.0.0.1:5082/admin/login") as r:
+    p=r.read().decode()
+    assert "VK Test Company" in p and 'src="/branding/logo"' in p
+for path in ["preview","users","roles","permissions","audit"]:
+    with opener.open("http://127.0.0.1:5082/admin/"+path) as r:
+        p=r.read().decode()
+        assert "VK Test Company" in p and 'src="/branding/logo"' in p
+webp=base64.b64decode("UklGRiIAAABXRUJQVlA4IBYAAAAwAQCdASoBAAEADsD+JaQAA3AAAAAA")
+assert "Settings saved successfully." in post(fields,webp)
+public_logo(webp,"image/webp")
+assert "Settings saved successfully." in post(fields,png)
+public_logo(png,"image/png")
 assert "Settings saved successfully." in post({**fields,"__RequestVerificationToken":token(page),"removeLogo":"true"})
-assert "data:image/png;base64," not in get()
+assert 'src="/branding/logo"' not in get()
+try:
+    urllib.request.urlopen("http://127.0.0.1:5082/branding/logo")
+    raise AssertionError("Removed logo still available")
+except urllib.error.HTTPError as e:
+    assert e.code==404
+with urllib.request.urlopen("http://127.0.0.1:5082/admin/login") as r:
+    p=r.read().decode()
+    assert "VK Test Company" in p and "brand-initials" in p and 'src="/branding/logo"' not in p
 print("F003 settings persistence, validation, CSRF and logo checks passed.")

@@ -1,17 +1,19 @@
 @model VKMasale.Web.Models.LoginInput
 @addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+@inject VKMasale.Web.CompanyBranding Branding
+@{ var brand=await Branding.ReadAsync(Context.RequestAborted); }
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Admin Login | VK Masale</title>
+    <title>Admin Login | @brand.Name</title>
     <link rel="stylesheet" href="/css/admin.css" />
     <script src="/js/admin.js" defer></script>
 </head>
 <body class="login-body">
     <main class="panel login-panel professional-login">
-        <div class="login-brand"><span class="brand-mark" aria-hidden="true">VK</span><span><strong>VK Masale</strong><small>Business ERP · Administration</small></span></div>
+        <div class="login-brand">@await Html.PartialAsync("_BrandMark",brand)<span><strong>@brand.Name</strong><small>Business ERP · Administration</small></span></div>
         <h1>Admin login</h1>
         <p class="muted">Sign in with your authorized account.</p>
         <form method="post" action="/admin/login" class="login-form">

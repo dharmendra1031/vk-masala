@@ -7,8 +7,8 @@ Existing MVC/Razor and one shared admin.css. No frontend framework, additional d
 | 01 | Common design system | PASS (48486808026) |
 | 02 | Common admin layout | PASS (48487502265) |
 | 03 | Common form and feedback | PASS (48488161521) |
-| 04 | Login and dashboard | Pending CI |
-| 05 | Company settings | Pending |
+| 04 | Login and dashboard | PASS (48488605732) |
+| 05 | Company settings | Pending CI |
 | 06 | User management | Pending |
 | 07 | Roles and permissions | Pending |
 | 08 | Audit log | Pending |
@@ -27,3 +27,6 @@ Normal POST/redirect/GET, no AJAX or new dependency. Shared script adds a submit
 
 ## Batch 04
 Login restyled with local show/hide password, existing server validation and feedback; no authentication changes. Dashboard uses SQL aggregate counts only for corresponding view permissions; audit excerpts and security administration actions remain SuperAdmin-only. Existing /admin/preview route preserved. Counts cover current user and role records, not future business KPIs. Latest five audit rows use the existing audit store. UTC shown explicitly. No database schema changes or new dependencies. Official logo, localization and actual browser interaction/visual checks remain pending.
+
+## Batch 05 — company branding
+CompanySettings is the sole source of the company name and uploaded logo. Current admin layout, login and common MVC error view use shared brand metadata and mark; /branding/logo exposes only public branding image bytes, with no-store and nosniff. No uploaded logo means name initials; unavailable database falls back to VK Masale. Changes appear on next page load. PNG/JPEG/WebP up to 1 MiB; format signature/structure checks only, not full decoding or malware scanning. Existing settings authorization, transaction and audit retained. No duplicate storage, new table or column. Future website, commerce, dealer, mobile, invoice/PDF, report and email features must reuse this source when implemented; they do not yet exist. Browser visual verification and localization pending.

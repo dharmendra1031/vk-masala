@@ -26,6 +26,28 @@ public sealed class CompanySettingsStore(SqlConnectionFactory factory)
         }, r.IsDBNull(8) ? null : r.GetFieldValue<byte[]>(8), Optional(9));
     }
 
+    public async Task<(string Name,bool HasLogo)> ReadBrandingAsync(CancellationToken ct)
+    {
+        await using var connection=factory.CreateConnection();
+        await connection.OpenAsync(ct);
+        await using var cmd=connection.CreateCommand();
+        cmd.CommandText="SELECT CompanyName, CAST(CASE WHEN Logo IS NULL THEN 0 ELSE 1 END AS bit) FROM dbo.CompanySettings WHERE Id=1";
+        await using var r=await cmd.ExecuteReaderAsync(ct);
+        if(!await r.ReadAsync(ct)) throw new InvalidOperationException("Company settings are not initialized.");
+        return (r.GetString(0),r.GetBoolean(1));
+    }
+
+    public async Task<(byte[]? Bytes,string? Type)> ReadLogoAsync(CancellationToken ct)
+    {
+        await using var connection=factory.CreateConnection();
+        await connection.OpenAsync(ct);
+        await using var cmd=connection.CreateCommand();
+        cmd.CommandText="SELECT Logo,LogoType FROM dbo.CompanySettings WHERE Id=1";
+        await using var r=await cmd.ExecuteReaderAsync(ct);
+        if(!await r.ReadAsync(ct) || r.IsDBNull(0) || r.IsDBNull(1)) return (null,null);
+        return (r.GetFieldValue<byte[]>(0),r.GetString(1));
+    }
+
     public async Task SaveAsync(CompanySettings model, byte[]? logo, string? logoType, bool removeLogo, int actorId, CancellationToken ct)
     {
         await using var connection = factory.CreateConnection();

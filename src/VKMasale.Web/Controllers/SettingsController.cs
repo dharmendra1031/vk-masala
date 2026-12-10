@@ -46,7 +46,8 @@ public sealed class SettingsController( IServiceProvider services, ILogger<Setti
                 bytes = stream.ToArray();
                 if (bytes.Length >= 8 && bytes.AsSpan(0,8).SequenceEqual(new byte[] {137,80,78,71,13,10,26,10})) type = "image/png";
                 else if (bytes.Length >= 4 && bytes[0]==255 && bytes[1]==216 && bytes[2]==255 && bytes[^2]==255 && bytes[^1]==217) type = "image/jpeg";
-                else ModelState.AddModelError("logoFile","Upload a PNG or JPEG image.");
+                else if(IsWebP(bytes)) type = "image/webp";
+                else ModelState.AddModelError("logoFile","Upload a PNG, JPEG or WebP image.");
             }
         }
         try
@@ -69,9 +70,21 @@ public sealed class SettingsController( IServiceProvider services, ILogger<Setti
         }
     }
 
+    private static bool IsWebP(byte[] bytes)
+    {
+        if(bytes.Length<20 || !bytes.AsSpan(0,4).SequenceEqual("RIFF"u8) ||
+           !bytes.AsSpan(8,4).SequenceEqual("WEBP"u8)) return false;
+        var declared=System.Buffers.Binary.BinaryPrimitives.ReadUInt32LittleEndian(bytes.AsSpan(4,4));
+        if((long)declared+8!=bytes.Length) return false;
+        var chunk=bytes.AsSpan(12,4);
+        var size=System.Buffers.Binary.BinaryPrimitives.ReadUInt32LittleEndian(bytes.AsSpan(16,4));
+        return size>0 && (long)size+20+(size%2)<=bytes.Length &&
+            (chunk.SequenceEqual("VP8 "u8)||chunk.SequenceEqual("VP8L"u8)||chunk.SequenceEqual("VP8X"u8));
+    }
+
     private void SetLogo(byte[]? bytes, string? type)
     {
-        if (bytes is not null && type is "image/png" or "image/jpeg")
-            ViewData["Logo"] = $"data:{type};base64,{Convert.ToBase64String(bytes)}";
+        if (bytes is not null && type is ("image/png" or "image/jpeg" or "image/webp"))
+            ViewData["Logo"] = "/branding/logo";
     }
 }

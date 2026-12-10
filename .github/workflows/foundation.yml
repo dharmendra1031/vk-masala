@@ -54,6 +54,9 @@ jobs:
           for run in 1 2; do
             docker exec -i "$SQL_CONTAINER" "$sqlcmd" -S localhost -U sa -P 'Local_CI_Only!4839' -C -b -d VKMasaleTest < database/005-audit-logs.sql
           done
+          for run in 1 2; do
+            docker exec -i "$SQL_CONTAINER" "$sqlcmd" -S localhost -U sa -P 'Local_CI_Only!4839' -C -b -d VKMasaleTest < database/006-logo-webp.sql
+          done
           export VK_BOOTSTRAP_USERNAME=ci_admin
           export VK_BOOTSTRAP_PASSWORD="$(openssl rand -hex 24)"
           echo "::add-mask::$VK_BOOTSTRAP_PASSWORD"
