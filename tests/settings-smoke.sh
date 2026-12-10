@@ -12,6 +12,7 @@ for attempt in $(seq 1 30); do
 done
 test "$ready" = 1
 python3 tests/design-system-smoke.py
+python3 tests/admin-shell-smoke.py
 python3 tests/settings-smoke.py
 python3 tests/users-smoke.py
 python3 tests/roles-smoke.py

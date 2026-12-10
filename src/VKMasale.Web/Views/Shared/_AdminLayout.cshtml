@@ -1,48 +1,81 @@
+@{
+    var page = ViewData["Title"] as string ?? "Dashboard";
+    var isAdmin = User.IsInRole("SuperAdmin");
+    var canSettings = VKMasale.Web.PermissionAccess.Can(User,"settings.view");
+    var canUsers = VKMasale.Web.PermissionAccess.Can(User,"users.view");
+    var canRoles = VKMasale.Web.PermissionAccess.Can(User,"roles.view");
+    var displayName = User.Identity?.Name ?? "Account";
+    var menu = new (string Label,string Url,string Icon,bool Allowed)[] {
+        ("Dashboard","/admin/preview","M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z",true),
+        ("Settings","/admin/settings","M4 6h16 M4 12h16 M4 18h16 M8 3v6 M16 9v6 M10 15v6",canSettings),
+        ("Users","/admin/users","M12 3a4 4 0 1 0 0 8a4 4 0 1 0 0-8 M4 21v-2a8 8 0 0 1 16 0v2",canUsers),
+        ("Roles","/admin/roles","M12 3l8 3v6c0 5-4 8-8 10-4-2-8-5-8-10V6z",canRoles),
+        ("Permissions","/admin/permissions","M6 10V7a6 6 0 0 1 12 0v3 M4 10h16v11H4z M12 14v3",isAdmin),
+        ("Audit log","/admin/audit","M5 3h14v18H5z M8 8h8 M8 12h8 M8 16h5",isAdmin)
+    };
+    var active = menu.FirstOrDefault(m => m.Label == page && m.Allowed);
+}
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>@ViewData["Title"] | VK Masale</title>
+    <title>@page | VK Masale</title>
     <link rel="stylesheet" href="/css/admin.css" />
+    <script src="/js/admin.js" defer></script>
 </head>
 <body>
     <a class="skip-link" href="#main-content">Skip to content</a>
-    <div class="admin-shell">
-        <aside class="sidebar">
-            <div class="brand"><span class="brand-mark" aria-hidden="true">VK</span><span>VK Masale<small>Administration</small></span></div>
-            <nav aria-label="Admin navigation">
-                <p class="nav-heading">WORKSPACE</p>
-                <a class="@(ViewData["Title"] as string == "Dashboard" ? "nav-active" : "nav-link")" href="/admin/preview" aria-current="@(ViewData["Title"] as string == "Dashboard" ? "page" : null)">Dashboard</a>
-                <p class="nav-heading">ADMINISTRATION</p>
-                @if(VKMasale.Web.PermissionAccess.Can(User,"settings.view"))
+    <div class="admin-shell" id="admin-shell">
+        <aside class="sidebar" id="admin-sidebar">
+            <div class="brand"><span class="brand-mark" aria-hidden="true">VK</span><span class="brand-copy">VK Masale<small>Administration</small></span></div>
+            <nav aria-label="Admin navigation" id="admin-navigation">
+                @for(var i=0;i<menu.Length;i++)
                 {
-                <a class="@(ViewData["Title"] as string == "Settings" ? "nav-active" : "nav-link")" href="/admin/settings" aria-current="@(ViewData["Title"] as string == "Settings" ? "page" : null)">Settings</a>
-                }
-                @if(VKMasale.Web.PermissionAccess.Can(User,"users.view"))
-                {
-                <a class="@(ViewData["Title"] as string == "Users" ? "nav-active" : "nav-link")" href="/admin/users" aria-current="@(ViewData["Title"] as string == "Users" ? "page" : null)">Users</a>
-                }
-                @if(VKMasale.Web.PermissionAccess.Can(User,"roles.view"))
-                {
-                <a class="@(ViewData["Title"] as string == "Roles" ? "nav-active" : "nav-link")" href="/admin/roles">Roles</a>
-                }
-                @if(User.IsInRole("SuperAdmin"))
-                {
-                <a class="@(ViewData["Title"] as string == "Permissions" ? "nav-active" : "nav-link")" href="/admin/permissions">Permissions</a>
-                <a class="@(ViewData["Title"] as string == "Audit log" ? "nav-active" : "nav-link")" href="/admin/audit">Audit log</a>
+                    var item=menu[i];
+                    if(i==0){<p class="nav-heading">WORKSPACE</p>}
+                    if(i==1 && menu.Skip(1).Any(m=>m.Allowed)){<p class="nav-heading">ADMINISTRATION</p>}
+                    if(!item.Allowed) continue;
+                    <a class="@(page==item.Label?"nav-active":"nav-link")" href="@item.Url" aria-current="@(page==item.Label?"page":null)" aria-label="@item.Label" title="@item.Label">
+                        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="@item.Icon" /></svg>
+                        <span class="nav-label">@item.Label</span>
+                    </a>
                 }
             </nav>
         </aside>
         <div class="workspace">
             <header class="topbar">
-                <span class="workspace-label">Admin workspace</span>
-                <div class="account-actions"><span>@User.Identity?.Name</span><form method="post" action="/admin/logout">@Html.AntiForgeryToken()<button class="logout-button" type="submit">Sign out</button></form></div>
+                <div class="header-start">
+                    <button type="button" id="nav-toggle" class="icon-button" aria-label="Toggle navigation" aria-controls="admin-sidebar" aria-expanded="true" hidden>
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M4 6h16 M4 12h16 M4 18h16" /></svg>
+                    </button>
+                    <nav class="breadcrumbs" aria-label="Breadcrumb">
+                        @if(page!="Dashboard")
+                        {
+                            <a href="/admin/preview">Dashboard</a><span aria-hidden="true">/</span>
+                            @if(active.Url is not null && Context.Request.Path.Value!=active.Url)
+                            {<a href="@active.Url">@page</a><span aria-hidden="true">/</span><span aria-current="page">Details</span>}
+                            else {<span aria-current="page">@page</span>}
+                        }
+                        else {<span aria-current="page">Dashboard</span>}
+                    </nav>
+                </div>
+                <details class="profile-menu" id="profile-menu">
+                    <summary aria-label="Account menu">
+                        <span class="profile-avatar" aria-hidden="true">@(displayName.Trim().Length>0?displayName.Trim()[0].ToString().ToUpperInvariant():"U")</span>
+                        <span class="profile-copy"><strong>@displayName</strong><small>@(isAdmin?"Super Admin":"Staff")</small></span>
+                        <svg class="profile-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6" /></svg>
+                    </summary>
+                    <div class="profile-panel">
+                        <strong>@displayName</strong><p class="muted">@(isAdmin?"Super Admin":"Staff")</p>
+                        <form method="post" action="/admin/logout">@Html.AntiForgeryToken()<button class="logout-button" type="submit">Sign out</button></form>
+                    </div>
+                </details>
             </header>
             <main id="main-content" class="content" tabindex="-1">
                 @RenderBody()
             </main>
-            <footer class="footer">VK Masale · Business management system</footer>
+            <footer class="footer">VK Masale · Administration</footer>
         </div>
     </div>
 </body>
