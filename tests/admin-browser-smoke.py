@@ -1,5 +1,5 @@
 """Real Chromium keyboard and layout acceptance using temporary CI records."""
-import os, pathlib, base64, re
+import os, pathlib, base64, re, json, statistics
 from playwright.sync_api import sync_playwright, expect
 base="http://127.0.0.1:5082"
 screens=pathlib.Path("artifacts/admin-ui")
@@ -173,6 +173,32 @@ with sync_playwright() as pw:
     expect(row.locator(".row-action-list")).to_be_visible()
     row.get_by_role("link",name="Edit").tap()
     expect(mobile_page.locator("#DisplayName")).to_be_visible()
+    # Warm, authenticated loopback navigation baseline; no writes, screenshots or artificial delays during measurement.
+    page.set_viewport_size({"width":1440,"height":900})
+    perf_routes=routes+["users?search=test_employee"]
+    samples={route:[] for route in perf_routes}
+    for route in perf_routes:
+        go("/admin/"+route)
+    for _ in range(5):
+        for route in perf_routes:
+            go("/admin/"+route)
+            expect(page.locator("#admin-shell")).to_be_visible()
+            assert page.url==base+"/admin/"+route,(route,page.url)
+            timing=page.evaluate("""() => {
+                const n=performance.getEntriesByType("navigation")[0];
+                return {ttfb_ms:n.responseStart, dom_ready_ms:n.domContentLoadedEventEnd,
+                        load_ms:n.loadEventEnd};
+            }""")
+            assert 0<timing["ttfb_ms"]<=timing["dom_ready_ms"]<=timing["load_ms"],(route,timing)
+            samples[route].append({k:round(v,2) for k,v in timing.items()})
+    report={"environment":"GitHub Actions Chromium and SQL Server, local HTTP, warm authenticated session, small CI fixture",
+            "viewport":"1440x900","samples_per_route":5,"routes":{}}
+    for route,values in samples.items():
+        summary={key:{"median":round(statistics.median(v[key] for v in values),2),
+                      "max":max(v[key] for v in values)} for key in values[0]}
+        report["routes"][route]={"summary":summary,"samples":values}
+        print("PERF /admin/"+route+" "+json.dumps(summary,separators=(",",":")),flush=True)
+    (screens/"performance.json").write_text(json.dumps(report,indent=2)+"\n",encoding="utf-8")
     assert not errors,errors
     browser.close()
 print("Chromium keyboard, native controls, password feedback, confirmation, desktop/tablet/mobile layout passed.")
