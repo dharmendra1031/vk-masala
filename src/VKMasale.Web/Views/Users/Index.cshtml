@@ -19,7 +19,7 @@
         <div><label for="pageSize">Rows</label><select id="pageSize" name="pageSize">@foreach(var size in new[]{10,25,50}){<option value="@size" selected="@(Model.PageSize==size)">@size</option>}</select></div>
         <div class="filter-actions"><button type="submit" class="primary-button">Search</button><a href="/admin/users" class="secondary-button">Clear</a></div>
     </form>
-    <div class="list-summary"><strong data-user-total="@Model.Total">@Model.Total matching users</strong><span class="muted">Page @Model.PageNumber of @pages</span></div>
+    <div class="list-summary"><strong data-user-total="@Model.Total">@Model.Total matching users</strong><span class="muted">Name A–Z · Page @Model.PageNumber of @pages</span></div>
     <div class="user-table-wrap" role="region" aria-label="User accounts" tabindex="0"><table class="user-table">
         <thead><tr><th scope="col">Name</th><th scope="col">Username</th><th scope="col">Roles</th><th scope="col">Status</th><th scope="col">Last login (UTC)</th>@if(isAdmin){<th scope="col">Actions</th>}</tr></thead>
         <tbody>

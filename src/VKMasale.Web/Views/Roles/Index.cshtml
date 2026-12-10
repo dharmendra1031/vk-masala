@@ -2,6 +2,9 @@
 @{
     Layout="_AdminLayout";
     ViewData["Title"]="Roles";
+    var errorId=ViewData["RoleErrorId"] as int?;
+    var errorName=ViewData["RoleErrorName"] as string;
+    var roleError=ViewData["RoleError"] as string;
 }
 <div class="page-heading"><p class="eyebrow">Administration / Roles</p><h1>Role management</h1><p class="muted">Manage staff roles and view reserved business account roles.</p></div>
 @if(TempData["Saved"] is string message){<p class="form-success" role="status">@message</p>}
@@ -12,7 +15,8 @@
     <form method="post" action="/admin/roles/save" class="user-search" data-entry-flow="focus">
         @Html.AntiForgeryToken()
         <input type="hidden" name="id" value="0" />
-        <label for="new-role">Role name</label><input id="new-role" name="name" required minlength="2" maxlength="80" />
+        <label for="new-role">Role name</label><input id="new-role" name="name" value="@(errorId==0?errorName:null)" aria-invalid="@(errorId==0?"true":null)" aria-describedby="@(errorId==0?"new-role-error":null)" required minlength="2" maxlength="80" />
+        @if(errorId==0){<span class="field-validation-error" id="new-role-error" role="alert">@roleError</span>}
         <button type="submit" class="primary-button">Add role</button>
     </form>
 </section>
@@ -23,7 +27,8 @@
         <div><label for="role-type">Account type</label><select id="role-type" name="type"><option value="">All types</option><option value="internal" selected="@((string?)ViewData["Type"]=="internal")">Internal staff</option><option value="external" selected="@((string?)ViewData["Type"]=="external")">External account</option></select></div>
         <div class="filter-actions"><button type="submit" class="primary-button">Search</button><a class="secondary-button" href="/admin/roles">Clear</a></div>
     </form>
-    <div class="list-summary"><strong data-role-total="@Model.Count">@Model.Count matching roles</strong></div>
+    @if(roleError is not null && errorId!=0 && !Model.Any(r=>r.Id==errorId && !r.IsSystem)){<p class="form-errors" role="alert">@roleError</p>}
+    <div class="list-summary"><strong data-role-total="@Model.Count">@Model.Count matching roles</strong><span class="muted">Internal first · Role name A–Z</span></div>
     <div class="user-table-wrap" role="region" aria-label="Roles" tabindex="0"><table class="user-table">
         <thead><tr><th scope="col">Role</th><th scope="col">Account type</th><th scope="col">Users</th><th scope="col">Role type</th><th scope="col">Actions</th></tr></thead>
         <tbody>
@@ -36,7 +41,8 @@
                 <form method="post" action="/admin/roles/save" class="user-search">
                     @Html.AntiForgeryToken()
                     <input type="hidden" name="id" value="@role.Id" />
-                    <input name="name" value="@role.Name" aria-label="Role name" required maxlength="80" />
+                    <input name="name" value="@(errorId==role.Id?errorName:role.Name)" aria-label="Role name" aria-invalid="@(errorId==role.Id?"true":null)" aria-describedby="@(errorId==role.Id?$"role-error-{role.Id}":null)" required minlength="2" maxlength="80" />
+                    @if(errorId==role.Id){<span class="field-validation-error" id="role-error-@role.Id" role="alert">@roleError</span>}
                     <button type="submit" class="logout-button">Rename</button>
                 </form>
             }

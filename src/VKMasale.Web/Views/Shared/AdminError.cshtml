@@ -1,6 +1,17 @@
 @model VKMasale.Web.AdminErrorModel
 @inject VKMasale.Web.CompanyBranding Branding
-@{ var brand=await Branding.ReadAsync(Context.RequestAborted); }
+@{
+    var brand=await Branding.ReadAsync(Context.RequestAborted);
+    var path=Context.Request.Path;
+    var back=Model.SignedIn ? (path.StartsWithSegments("/admin/users") || path.StartsWithSegments("/admin/roles/assign") ? "/admin/users" :
+        path.StartsWithSegments("/admin/roles") ? "/admin/roles" :
+        path.StartsWithSegments("/admin/permissions") ? "/admin/permissions" :
+        path.StartsWithSegments("/admin/settings") ? "/admin/settings" :
+        path.StartsWithSegments("/admin/audit") ? "/admin/audit" : "/admin/preview") : "/admin/login";
+    var label=back switch { "/admin/users"=>"Return to users", "/admin/roles"=>"Return to roles",
+        "/admin/permissions"=>"Return to permissions", "/admin/settings"=>"Return to settings",
+        "/admin/audit"=>"Return to audit log", "/admin/login"=>"Return to sign in", _=>"Return to dashboard" };
+}
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -17,7 +28,7 @@
         <h1>Unable to continue</h1>
         <p>@Model.Message</p>
         <div class="form-actions">
-            <a class="primary-button" href="@(Model.SignedIn?"/admin/preview":"/admin/login")">@(Model.SignedIn?"Return to dashboard":"Return to sign in")</a>
+            <a class="primary-button" href="@back">@label</a>
         </div>
     </main>
 </body>

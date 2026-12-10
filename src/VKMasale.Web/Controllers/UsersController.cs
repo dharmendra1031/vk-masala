@@ -64,14 +64,14 @@ public sealed class UsersController(UserStore store,IPasswordHasher<string> hash
             ModelState.Remove(nameof(model.Password));
             return View("Editor",model);
         }
-        return Finish(result);
+        return Finish(result,model.Id==0?"User created. Assign roles and activate the account from Actions.":"User details updated successfully.");
     }
 
     [Authorize(Roles="SuperAdmin"),HttpPost("{id:int}/status"),ValidateAntiForgeryToken]
     public async Task<IActionResult> Status(int id,bool active,CancellationToken ct)
     {
         if(!ModelState.IsValid) return BadRequest();
-        return Finish(await Write("status",id,null,null,null,active,ct));
+        return Finish(await Write("status",id,null,null,null,active,ct),active?"User activated successfully.":"User deactivated successfully.");
     }
 
     [Authorize(Roles="SuperAdmin"),HttpGet("{id:int}/reset")]
@@ -88,16 +88,17 @@ public sealed class UsersController(UserStore store,IPasswordHasher<string> hash
     {
         if(id==ActorId) return Forbid();
         if(string.IsNullOrWhiteSpace(password)||password.Length is <12 or >128)
-            return BadRequest("Password must be 12–128 characters.");
+            ModelState.AddModelError("password","Password must be 12–128 characters.");
         if(!string.Equals(password,confirmPassword,StringComparison.Ordinal))
+            ModelState.AddModelError("confirmPassword","Passwords do not match.");
+        if(!ModelState.IsValid)
         {
             var user=(await store.ListAsync(null,ct,id)).SingleOrDefault();
             if(user is null) return NotFound();
-            ModelState.AddModelError("confirmPassword","Passwords do not match.");
             Response.StatusCode=400;
             return View(new UserManagementInput{Id=id,Username=user.Username,DisplayName=user.DisplayName});
         }
-        return Finish(await Write("reset",id,null,null,hasher.HashPassword("user",password),false,ct));
+        return Finish(await Write("reset",id,null,null,hasher.HashPassword("user",password!),false,ct),"Password reset successfully. Existing session revoked.");
     }
 
     private int ActorId=>int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
@@ -114,13 +115,13 @@ public sealed class UsersController(UserStore store,IPasswordHasher<string> hash
             throw;
         }
     }
-    private IActionResult Finish(UserWriteResult result)
+    private IActionResult Finish(UserWriteResult result,string message)
     {
         if(result==UserWriteResult.Missing) return NotFound();
         if(result==UserWriteResult.Forbidden) return StatusCode(403,"Operation not allowed for this account.");
         if(result==UserWriteResult.LastAdmin) return Conflict("The last active Super Admin cannot be deactivated.");
         if(result!=UserWriteResult.Saved) return Conflict("User could not be saved.");
-        TempData["Saved"]="User saved successfully.";
+        TempData["Saved"]=message;
         return Redirect("/admin/users");
     }
 }

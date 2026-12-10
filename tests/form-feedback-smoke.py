@@ -24,6 +24,12 @@ for accept in ["text/html","application/json"]:
         body=e.read().decode()
         if accept=="text/html": assert "Unable to continue" in body and "error-panel" in body
         else: assert "error-panel" not in body
+try:
+    get("/admin/users?pageSize=999")
+    raise AssertionError("Invalid filters accepted")
+except urllib.error.HTTPError as e:
+    assert e.code==400
+    assert 'href="/admin/users">Return to users</a>' in e.read().decode()
 js=get("/js/admin.js")
 for marker in ["requestSubmit","showModal","aria-busy","pageshow","data-valmsg-for","busy"]:
     assert marker in js

@@ -19,7 +19,7 @@ public sealed partial class UserStore
             SELECT r.Id,r.Name,r.IsInternal,r.IsSystem,
                 (SELECT COUNT(*) FROM dbo.UserRoles ur WHERE ur.RoleId=r.Id),
                 CASE WHEN @counts=1 THEN (SELECT COUNT(*) FROM dbo.RolePermissions rp WHERE rp.RoleId=r.Id) ELSE 0 END
-            FROM dbo.Roles r ORDER BY r.IsInternal DESC,r.Name
+            FROM dbo.Roles r ORDER BY r.IsInternal DESC,r.Name,r.Id
             """;
         cmd.Parameters.Add("@counts",SqlDbType.Bit).Value=includePermissionCount;
         var roles=new List<ManagedRole>();

@@ -27,10 +27,14 @@ public sealed class RolesController(UserStore store):Controller
     public async Task<IActionResult> Save(int id,string? name,CancellationToken ct)
     {
         name=name?.Trim();
-        if(!ModelState.IsValid || id<0 || name is null || name.Length is <2 or >80 ||
+        if(!ModelState.IsValid || id<0) return BadRequest();
+        if(name is null || name.Length is <2 or >80 ||
             !System.Text.RegularExpressions.Regex.IsMatch(name,@"\A[A-Za-z][A-Za-z0-9 _-]*\z"))
-            return BadRequest("Enter a valid role name (2–80 characters).");
-        return Finish(await store.WriteRoleAsync(Actor,Stamp,id,name,null,ct),"/admin/roles");
+            return await RoleFormError(id,name,"Enter a valid role name (2–80 characters, starting with a letter).",400,ct);
+        var result=await store.WriteRoleAsync(Actor,Stamp,id,name,null,ct);
+        if(result==RoleWriteResult.Duplicate)
+            return await RoleFormError(id,name,"Role name already exists. Choose another name.",409,ct);
+        return Finish(result,"/admin/roles",id==0?"Role created successfully.":"Role renamed successfully.");
     }
 
     [Authorize(Roles="SuperAdmin"),HttpGet("assign/{id:int}")]
@@ -45,16 +49,25 @@ public sealed class RolesController(UserStore store):Controller
     public async Task<IActionResult> Assign(int id,int[]? roleIds,CancellationToken ct)
     {
         if(!ModelState.IsValid || (roleIds?.Length??0)>100) return BadRequest();
-        return Finish(await store.WriteRoleAsync(Actor,Stamp,id,null,roleIds??[],ct),"/admin/users");
+        return Finish(await store.WriteRoleAsync(Actor,Stamp,id,null,roleIds??[],ct),"/admin/users","User roles updated successfully.");
     }
 
-    private IActionResult Finish(RoleWriteResult result,string redirect)
+    private async Task<IActionResult> RoleFormError(int id,string? name,string message,int status,CancellationToken ct)
+    {
+        ViewData["RoleErrorId"]=id;
+        ViewData["RoleErrorName"]=name is { Length: <=80 }?name:string.Empty;
+        ViewData["RoleError"]=message;
+        Response.StatusCode=status;
+        return View("Index",await store.ListRolesAsync(ct));
+    }
+
+    private IActionResult Finish(RoleWriteResult result,string redirect,string message)
     {
         if(result==RoleWriteResult.Missing) return NotFound();
         if(result==RoleWriteResult.Forbidden) return StatusCode(403,"Operation not allowed.");
         if(result==RoleWriteResult.Duplicate) return Conflict("Role name already exists.");
         if(result==RoleWriteResult.InvalidRole) return BadRequest("Invalid or external role.");
-        TempData["Saved"]="Role saved successfully.";
+        TempData["Saved"]=message;
         return Redirect(redirect);
     }
 }

@@ -26,12 +26,12 @@ denied(c,f"/admin/users/{admin_id}/status",{"active":"false","__RequestVerificat
 denied(c,"/admin/users/save",{"Id":0,"Username":"test_employee","DisplayName":"Test Employee","Password":"EmployeeTest!2026"},400)
 fields={"Id":0,"Username":"test_employee","DisplayName":"Test Employee","Password":"EmployeeTest!2026","ConfirmPassword":"EmployeeTest!2026","__RequestVerificationToken":token(get(c,"/admin/users/create"))}
 assert "Passwords do not match." in post(c,"/admin/users/save",{**fields,"ConfirmPassword":"DifferentPassword!2026"})
-assert "User saved successfully." in post(c,"/admin/users/save",fields)
+assert "User created. Assign roles and activate the account from Actions." in post(c,"/admin/users/save",fields)
 page=get(c,"/admin/users?search=test_employee")
 assert "Test Employee" in page and "Not assigned" in page and "Inactive" in page
 uid=re.search(r'/admin/users/(\d+)/edit',page).group(1)
 assert "Username already exists." in post(c,"/admin/users/save",{**fields,"Username":"TEST_EMPLOYEE"})
-assert "User saved successfully." in post(c,"/admin/users/save",{"Id":uid,"Username":"tampered","DisplayName":"Updated Employee","__RequestVerificationToken":token(get(c,f"/admin/users/{uid}/edit"))})
+assert "User details updated successfully." in post(c,"/admin/users/save",{"Id":uid,"Username":"tampered","DisplayName":"Updated Employee","__RequestVerificationToken":token(get(c,f"/admin/users/{uid}/edit"))})
 page=get(c,"/admin/users?search=test_employee")
 assert "Updated Employee" in page and "tampered" not in page
 assert 'data-user-total="1"' in get(c,"/admin/users?search=test_employee&status=inactive&pageSize=10")
@@ -43,10 +43,17 @@ for path in ["/admin/users?pageSize=999","/admin/users?pageNumber=0","/admin/use
         get(c,path)
         raise AssertionError("Invalid filter accepted")
     except urllib.error.HTTPError as e: assert e.code==400
-assert "User saved successfully." in post(c,f"/admin/users/{uid}/status",{"active":"true","__RequestVerificationToken":token(page)})
+assert "User activated successfully." in post(c,f"/admin/users/{uid}/status",{"active":"true","__RequestVerificationToken":token(page)})
 assert "Invalid credentials" in login(client(),"test_employee","EmployeeTest!2026")
 denied(c,f"/admin/users/{uid}/reset",{"password":"NewEmployee!2026","confirmPassword":"WrongPassword!2026","__RequestVerificationToken":token(get(c,f"/admin/users/{uid}/reset"))},400)
-assert "User saved successfully." in post(c,f"/admin/users/{uid}/reset",{"password":"NewEmployee!2026","confirmPassword":"NewEmployee!2026","__RequestVerificationToken":token(get(c,f"/admin/users/{uid}/reset"))})
-assert "User saved successfully." in post(c,f"/admin/users/{uid}/status",{"active":"false","__RequestVerificationToken":token(get(c,"/admin/users"))})
+try:
+    post(c,f"/admin/users/{uid}/reset",{"password":"short","confirmPassword":"short","__RequestVerificationToken":token(get(c,f"/admin/users/{uid}/reset"))})
+    raise AssertionError("Short reset password accepted")
+except urllib.error.HTTPError as e:
+    assert e.code==400
+    body=e.read().decode()
+    assert "Password must be 12" in body and 'name="password"' in body
+assert "Password reset successfully. Existing session revoked." in post(c,f"/admin/users/{uid}/reset",{"password":"NewEmployee!2026","confirmPassword":"NewEmployee!2026","__RequestVerificationToken":token(get(c,f"/admin/users/{uid}/reset"))})
+assert "User deactivated successfully." in post(c,f"/admin/users/{uid}/status",{"active":"false","__RequestVerificationToken":token(get(c,"/admin/users"))})
 assert "Inactive" in get(c,"/admin/users?search=test_employee")
 print("F005 user creation, duplicate guard, edit, status, reset, role isolation and self-deactivation guard passed.")

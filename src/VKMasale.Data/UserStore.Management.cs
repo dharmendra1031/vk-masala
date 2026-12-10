@@ -32,7 +32,7 @@ public sealed partial class UserStore
                 CAST(CASE WHEN EXISTS(SELECT 1 FROM dbo.UserRoles ur JOIN dbo.Roles r ON r.Id=ur.RoleId
                     WHERE ur.UserId=u.Id AND r.Name=N'SuperAdmin') THEN 1 ELSE 0 END AS bit),u.LastLoginUtc,
                 (SELECT STRING_AGG(CONVERT(nvarchar(max),CASE WHEN r.Name=N'SuperAdmin' THEN N'Super Admin' ELSE r.Name END),N', ') FROM dbo.UserRoles ur JOIN dbo.Roles r ON r.Id=ur.RoleId WHERE ur.UserId=u.Id)
-            """+"\n"+filter+" ORDER BY u.Username,u.Id OFFSET @skip ROWS FETCH NEXT @take ROWS ONLY;";
+            """+"\n"+filter+" ORDER BY u.DisplayName,u.Username,u.Id OFFSET @skip ROWS FETCH NEXT @take ROWS ONLY;";
         cmd.Parameters.Add("@search",SqlDbType.NVarChar,150).Value=search?.Trim()??"";
         cmd.Parameters.Add("@id",SqlDbType.Int).Value=(object?)id??DBNull.Value;
         cmd.Parameters.Add("@active",SqlDbType.Bit).Value=(object?)active??DBNull.Value;
