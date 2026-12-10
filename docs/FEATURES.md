@@ -1,6 +1,6 @@
 # Feature tracker — V2.0
 
-F001–F007 passed CI, latest F007 run 48483422403. F008 is implemented pending CI. Completed: 7/63.
+F001–F008 passed CI, latest F008 run 48485766233. Completed: 8/63. Product development is paused for the administration UI/UX upgrade; see [UI upgrade tracker](ADMIN-UI.md).
 
 | ID | Feature | Status |
 |---|---|---|
@@ -11,7 +11,7 @@ F001–F007 passed CI, latest F007 run 48483422403. F008 is implemented pending 
 | F005 | User Management | Complete |
 | F006 | Role Management | Complete |
 | F007 | Permission Management | Complete |
-| F008 | Audit Log | Pending CI |
+| F008 | Audit Log | Complete |
 | F009 | Product Group Master | Pending |
 | F010 | Product Subgroup Master | Pending |
 | F011 | Product Category Master | Pending |
