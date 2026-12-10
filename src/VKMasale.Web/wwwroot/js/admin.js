@@ -273,23 +273,60 @@ document.querySelectorAll("[data-selection-tools]").forEach(toolbar=>{
         else first?.focus({preventScroll:true});
     }
 })();
-/* Keep row action disclosures predictable without trapping keyboard focus. */
-document.querySelectorAll(".row-actions").forEach(details=>{
-    details.addEventListener("toggle",()=>{
-        if(details.open)document.querySelectorAll(".row-actions[open]").forEach(other=>{if(other!==details)other.open=false;});
+/* Shared row action disclosure: keep the native keyboard order, but put the panel above scrolling tables. */
+(() => {
+    const menus=Array.from(document.querySelectorAll(".row-actions"));
+    const position=details=>{
+        const panel=details.querySelector(".row-action-list");
+        const summary=details.querySelector("summary");
+        if(!panel||!summary||!details.open)return;
+        const anchor=summary.getBoundingClientRect();
+        const wrap=details.closest(".user-table-wrap")?.getBoundingClientRect();
+        if(anchor.bottom<0||anchor.top>innerHeight||anchor.right<0||anchor.left>innerWidth||
+            (wrap&&(anchor.right<=wrap.left||anchor.left>=wrap.right))){details.open=false;return;}
+        const gap=6, edge=8;
+        const width=panel.offsetWidth;
+        const below=innerHeight-anchor.bottom-gap-edge, above=anchor.top-gap-edge;
+        const up=panel.scrollHeight>below&&above>below;
+        panel.style.maxHeight=Math.max(0,up?above:below)+"px";
+        const height=panel.offsetHeight;
+        panel.style.left=Math.max(edge,Math.min(anchor.right-width,innerWidth-width-edge))+"px";
+        panel.style.top=Math.max(edge,up?anchor.top-gap-height:anchor.bottom+gap)+"px";
+    };
+    menus.forEach(details=>{
+        const panel=details.querySelector(".row-action-list");
+        if(!panel)return;
+        details.classList.add("floating-actions");
+        const topLayer=typeof panel.showPopover==="function";
+        if(topLayer)panel.setAttribute("popover","manual");
+        const sync=()=>{
+            if(details.open){
+                menus.forEach(other=>{if(other!==details)other.open=false;});
+                if(topLayer&&!panel.matches(":popover-open"))panel.showPopover();
+                position(details);
+            }else if(topLayer&&panel.matches(":popover-open"))panel.hidePopover();
+        };
+        details.addEventListener("toggle",sync);
+        sync();
     });
-});
-document.addEventListener("click",event=>{
-    if(document.querySelector("dialog[open]")||event.target.closest("dialog"))return;
-    document.querySelectorAll(".row-actions[open]").forEach(details=>{
-        if(!details.contains(event.target))details.open=false;
+    document.addEventListener("click",event=>{
+        if(document.querySelector("dialog[open]")||event.target.closest("dialog"))return;
+        menus.forEach(details=>{if(details.open&&!details.contains(event.target))details.open=false;});
     });
-});
-document.addEventListener("keydown",event=>{
-    if(event.key!=="Escape"||document.querySelector("dialog[open]"))return;
-    const details=document.activeElement?.closest(".row-actions[open]");
-    if(details){details.open=false;details.querySelector("summary")?.focus();}
-});
+    document.addEventListener("keydown",event=>{
+        if(event.key!=="Escape"||document.querySelector("dialog[open]"))return;
+        const details=document.activeElement?.closest(".row-actions[open]")||menus.find(menu=>menu.open);
+        if(details){details.open=false;details.querySelector("summary")?.focus();event.preventDefault();}
+    });
+    document.addEventListener("focusin",event=>{
+        if(document.querySelector("dialog[open]")||event.target.closest("dialog"))return;
+        menus.forEach(details=>{if(details.open&&!details.contains(event.target))details.open=false;});
+    });
+    const reposition=()=>menus.filter(details=>details.open).forEach(position);
+    window.addEventListener("resize",reposition);
+    window.addEventListener("scroll",event=>{if(!event.target.closest?.(".row-action-list"))reposition();},true);
+    window.addEventListener("pageshow",reposition);
+})();
 
 /* Indicate when a data table needs horizontal scrolling, including after sidebar resize. */
 document.querySelectorAll(".user-table-wrap").forEach((wrap,index)=>{

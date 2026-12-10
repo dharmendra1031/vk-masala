@@ -49,7 +49,7 @@ public sealed class RolesController(UserStore store):Controller
     public async Task<IActionResult> Assign(int id,int[]? roleIds,CancellationToken ct)
     {
         if(!ModelState.IsValid || (roleIds?.Length??0)>100) return BadRequest();
-        return Finish(await store.WriteRoleAsync(Actor,Stamp,id,null,roleIds??[],ct),"/admin/users","User roles updated successfully.");
+        return Finish(await store.WriteRoleAsync(Actor,Stamp,id,null,roleIds??[],ct),"/admin/users","User roles updated successfully. Activate inactive accounts from Actions when ready.");
     }
 
     private async Task<IActionResult> RoleFormError(int id,string? name,string message,int status,CancellationToken ct)

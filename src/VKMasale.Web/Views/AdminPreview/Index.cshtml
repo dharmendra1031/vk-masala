@@ -31,13 +31,13 @@
     {
         <section class="panel" aria-labelledby="activity-title">
             <div class="dashboard-section-heading"><h2 id="activity-title">Recent activities</h2><a href="/admin/audit">View audit log</a></div>
-            <p class="muted">Latest five activities · UTC</p>
+            <p class="muted">Latest five activities · IST</p>
             <div class="user-table-wrap"><table class="user-table">
-                <thead><tr><th>Activity</th><th>User</th><th>Time (UTC)</th><th>Result</th></tr></thead>
+                <thead><tr><th>Activity</th><th>User</th><th>Time (IST)</th><th>Result</th></tr></thead>
                 <tbody>
                 @foreach(var entry in Model.Recent)
                 {
-                    <tr><td><strong>@entry.ActionName</strong><div class="muted">@entry.ModuleName</div></td><td>@(entry.Username??"Unknown / system")</td><td>@entry.OccurredUtc.ToString("dd MMM yyyy HH:mm")</td><td><span class="activity-status @(entry.Outcome=="Success"?"activity-success":"activity-denied")">@entry.Outcome</span></td></tr>
+                    <tr><td><strong>@entry.ActionName</strong><div class="muted">@entry.ModuleName</div></td><td>@(entry.Username??"Unknown / system")</td><td>@entry.OccurredUtc.AddMinutes(330).ToString("dd MMM yyyy HH:mm",System.Globalization.CultureInfo.InvariantCulture)</td><td><span class="activity-status @(entry.Outcome=="Success"?"activity-success":"activity-denied")">@entry.Outcome</span></td></tr>
                 }
                 @if(Model.Recent.Count==0){<tr><td colspan="4">No recent activities.</td></tr>}
                 </tbody>
