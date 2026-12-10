@@ -68,6 +68,6 @@ public sealed class RolesController(UserStore store):Controller
         if(result==RoleWriteResult.Duplicate) return Conflict("Role name already exists.");
         if(result==RoleWriteResult.InvalidRole) return BadRequest("Invalid or external role.");
         TempData["Saved"]=message;
-        return Redirect(redirect);
+        return LocalRedirect(AdminListNavigation.Resolve(Url,redirect,Request.Query["returnUrl"].ToString()));
     }
 }

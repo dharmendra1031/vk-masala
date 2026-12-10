@@ -3,12 +3,15 @@
 @{
     Layout="_AdminLayout";
     ViewData["Title"]="Users";
+    const string listPath="/admin/users";
+    var returnUrl=VKMasale.Web.AdminListNavigation.Resolve(Url,listPath,Context.Request.Query["returnUrl"].ToString());
+    string WithReturn(string target)=>VKMasale.Web.AdminListNavigation.Link(target,listPath,returnUrl);
     ViewData["DetailTitle"]=Model.Id==0?"Add user":"Edit user";
 }
 <div class="page-heading"><p class="eyebrow">Administration / Users</p><h1>@(Model.Id==0?"Add user":"Edit user")</h1></div>
 <section class="panel user-editor-panel">
     <h2>Account details</h2><p class="muted">@(Model.Id==0?"Create an inactive account, then assign roles and activate it.":"Update the name. Username is permanent.")</p>
-    <form method="post" action="/admin/users/save" data-entry-flow="focus">
+    <form method="post" action="@WithReturn("/admin/users/save")" data-entry-flow="focus">
         @Html.AntiForgeryToken()
         <input asp-for="Id" type="hidden" />
         <div asp-validation-summary="All" class="form-errors" role="alert"></div>
@@ -21,6 +24,6 @@
             </div>
             @if(Model.Id==0){<div><label asp-for="Password">Initial password *</label><div class="password-control"><input name="Password" id="Password" type="password" required minlength="12" maxlength="128" autocomplete="new-password" /><button type="button" class="password-toggle" data-password-toggle="Password" aria-controls="Password" aria-pressed="false" hidden>Show</button></div><span asp-validation-for="Password"></span><p class="muted">Minimum 12 characters.</p></div><div><label for="ConfirmPassword">Confirm password *</label><div class="password-control"><input id="ConfirmPassword" name="ConfirmPassword" data-match-password="Password" type="password" required minlength="12" maxlength="128" autocomplete="new-password" /><button type="button" class="password-toggle" data-password-toggle="ConfirmPassword" aria-controls="ConfirmPassword" aria-pressed="false" hidden>Show</button></div><span asp-validation-for="ConfirmPassword"></span><span class="field-validation-error" data-password-mismatch hidden>Passwords do not match.</span></div>}
         </div>
-        <p class="muted required-hint">* Required fields</p><div class="form-actions editor-actions"><a href="/admin/users" class="secondary-button with-icon icon-cancel">Cancel</a><button type="submit" class="primary-button with-icon icon-save save-button">Save user</button></div>
+        <p class="muted required-hint">* Required fields</p><div class="form-actions editor-actions"><a href="@returnUrl" class="secondary-button with-icon icon-cancel">Cancel</a><button type="submit" class="primary-button with-icon icon-save save-button">Save user</button></div>
     </form>
 </section>

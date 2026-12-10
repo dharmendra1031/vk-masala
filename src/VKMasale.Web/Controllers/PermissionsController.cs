@@ -34,6 +34,7 @@ public sealed class PermissionsController(UserStore store):Controller
         if(result==RoleWriteResult.Forbidden) return StatusCode(403);
         if(result!=RoleWriteResult.Saved) return BadRequest("Invalid role or permission. Settings edit requires view.");
         TempData["Saved"]="Permissions saved successfully.";
-        return Redirect("/admin/permissions/"+id);
+        var returnUrl=AdminListNavigation.Resolve(Url,"/admin/permissions",Request.Query["returnUrl"].ToString());
+        return LocalRedirect(AdminListNavigation.Link("/admin/permissions/"+id,"/admin/permissions",returnUrl));
     }
 }

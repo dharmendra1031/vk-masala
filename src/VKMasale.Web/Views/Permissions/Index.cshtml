@@ -2,6 +2,9 @@
 @{
     Layout="_AdminLayout";
     ViewData["Title"]="Permissions";
+    const string listPath="/admin/permissions";
+    var returnUrl=VKMasale.Web.AdminListNavigation.Resolve(Url,listPath,listPath+Context.Request.QueryString.Value);
+    string WithReturn(string target)=>VKMasale.Web.AdminListNavigation.Link(target,listPath,returnUrl);
 }
 <div class="page-heading"><p class="eyebrow">Administration / Permissions</p><h1>Permission management</h1><p class="muted">Select an internal role to manage available module permissions.</p></div>
 <section class="panel">
@@ -14,7 +17,7 @@
     <div class="user-table-wrap" role="region" aria-label="Configurable roles" tabindex="0"><table class="user-table"><thead><tr><th scope="col">Role</th><th scope="col">Users</th><th scope="col">Granted permissions</th><th scope="col" class="action-cell">Actions</th></tr></thead><tbody>
         @foreach(var role in Model)
         {
-            <tr><td>@role.Name</td><td>@role.UserCount</td><td data-grant-count="@role.PermissionCount">@role.PermissionCount</td><td class="action-cell"><a class="action-button action-permission with-icon icon-shield" href="/admin/permissions/@role.Id">Configure permissions</a></td></tr>
+            <tr><td>@role.Name</td><td>@role.UserCount</td><td data-grant-count="@role.PermissionCount">@role.PermissionCount</td><td class="action-cell"><a class="action-button action-permission with-icon icon-shield" href="@WithReturn($"/admin/permissions/{role.Id}")">Configure permissions</a></td></tr>
         }
         @if(Model.Count==0){<tr><td colspan="4" class="empty-state">No configurable roles found. <a href="/admin/permissions">Clear search</a></td></tr>}
     </tbody></table></div>

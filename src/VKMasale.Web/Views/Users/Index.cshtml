@@ -3,12 +3,15 @@
 @{
     Layout="_AdminLayout";
     ViewData["Title"]="Users";
+    const string listPath="/admin/users";
+    var returnUrl=VKMasale.Web.AdminListNavigation.Resolve(Url,listPath,listPath+Context.Request.QueryString.Value);
+    string WithReturn(string target)=>VKMasale.Web.AdminListNavigation.Link(target,listPath,returnUrl);
     var actorId=User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
     var isAdmin=User.IsInRole("SuperAdmin");
     var pages=Math.Max(1L,(Model.Total+Model.PageSize-1)/Model.PageSize);
 }
 <div class="page-heading user-heading"><div><h1>User management</h1><p class="muted">Manage internal user accounts.</p></div>
-    @if(isAdmin){<a href="/admin/users/create" class="primary-button with-icon icon-plus">Add user</a>}
+    @if(isAdmin){<a href="@WithReturn("/admin/users/create")" class="primary-button with-icon icon-plus">Add user</a>}
 </div>
 @if(TempData["Saved"] is string message){<p class="form-success" role="status">@message</p>}
 <section class="panel">
@@ -29,12 +32,12 @@
             @if(isAdmin)
             {
                 <td class="action-cell"><div class="action-buttons">
-                    <a href="/admin/users/@user.Id/edit" class="action-button action-edit with-icon icon-edit" title="Edit user">Edit</a>
+                    <a href="@WithReturn($"/admin/users/{user.Id}/edit")" class="action-button action-edit with-icon icon-edit" title="Edit user">Edit</a>
                     @if(user.Id.ToString()!=actorId)
                     {
-                        <a href="/admin/roles/assign/@user.Id" class="action-button action-permission with-icon icon-shield">Assign roles</a>
-                        <a href="/admin/users/@user.Id/reset" class="action-button action-reset with-icon icon-key">Reset password</a>
-                        <form method="post" action="/admin/users/@user.Id/status" data-confirm="@(user.IsActive?"Deactivate this user and revoke their session?":"Activate this user account?")">@Html.AntiForgeryToken()<input type="hidden" name="active" value="@(user.IsActive?"false":"true")" /><button class="action-button with-icon icon-activate @(user.IsActive?"action-destructive":"action-activate")" type="submit">@(user.IsActive?"Deactivate":"Activate")</button></form>
+                        <a href="@WithReturn($"/admin/roles/assign/{user.Id}")" class="action-button action-permission with-icon icon-shield">Assign roles</a>
+                        <a href="@WithReturn($"/admin/users/{user.Id}/reset")" class="action-button action-reset with-icon icon-key">Reset password</a>
+                        <form method="post" action="@WithReturn($"/admin/users/{user.Id}/status")" data-confirm="@(user.IsActive?"Deactivate this user and revoke their session?":"Activate this user account?")">@Html.AntiForgeryToken()<input type="hidden" name="active" value="@(user.IsActive?"false":"true")" /><button class="action-button with-icon icon-activate @(user.IsActive?"action-destructive":"action-activate")" type="submit">@(user.IsActive?"Deactivate":"Activate")</button></form>
                     }
                 </div></td>
             }</tr>

@@ -122,6 +122,6 @@ public sealed class UsersController(UserStore store,IPasswordHasher<string> hash
         if(result==UserWriteResult.LastAdmin) return Conflict("The last active Super Admin cannot be deactivated.");
         if(result!=UserWriteResult.Saved) return Conflict("User could not be saved.");
         TempData["Saved"]=message;
-        return Redirect("/admin/users");
+        return LocalRedirect(AdminListNavigation.Resolve(Url,"/admin/users",Request.Query["returnUrl"].ToString()));
     }
 }

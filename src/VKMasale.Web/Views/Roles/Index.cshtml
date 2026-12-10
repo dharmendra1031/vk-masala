@@ -2,6 +2,9 @@
 @{
     Layout="_AdminLayout";
     ViewData["Title"]="Roles";
+    const string listPath="/admin/roles";
+    var returnUrl=VKMasale.Web.AdminListNavigation.Resolve(Url,listPath,Context.Request.Method=="GET"?listPath+Context.Request.QueryString.Value:Context.Request.Query["returnUrl"].ToString());
+    string WithReturn(string target)=>VKMasale.Web.AdminListNavigation.Link(target,listPath,returnUrl);
     var errorId=ViewData["RoleErrorId"] as int?;
     var errorName=ViewData["RoleErrorName"] as string;
     var roleError=ViewData["RoleError"] as string;
@@ -12,7 +15,7 @@
 {
 <section class="panel settings-panel">
     <h2>Add internal role</h2>
-    <form method="post" action="/admin/roles/save" class="user-search" data-entry-flow="focus">
+    <form method="post" action="@WithReturn("/admin/roles/save")" class="user-search" data-entry-flow="focus">
         @Html.AntiForgeryToken()
         <input type="hidden" name="id" value="0" />
         <label for="new-role">Role name</label><input id="new-role" name="name" value="@(errorId==0?errorName:null)" aria-invalid="@(errorId==0?"true":null)" aria-describedby="@(errorId==0?"new-role-error":null)" required minlength="2" maxlength="80" />
@@ -38,7 +41,7 @@
             @if(role.IsSystem){<span class="muted">System role</span>}
             else if(User.IsInRole("SuperAdmin"))
             {
-                <form method="post" action="/admin/roles/save" class="row-rename-form">
+                <form method="post" action="@WithReturn("/admin/roles/save")" class="row-rename-form">
                     @Html.AntiForgeryToken()
                     <input type="hidden" name="id" value="@role.Id" />
                     <input name="name" value="@(errorId==role.Id?errorName:role.Name)" aria-label="Role name" aria-invalid="@(errorId==role.Id?"true":null)" aria-describedby="@(errorId==role.Id?$"role-error-{role.Id}":null)" required minlength="2" maxlength="80" />

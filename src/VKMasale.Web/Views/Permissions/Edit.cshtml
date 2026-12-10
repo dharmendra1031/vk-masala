@@ -2,13 +2,16 @@
 @{
     Layout="_AdminLayout";
     ViewData["Title"]="Permissions";
+    const string listPath="/admin/permissions";
+    var returnUrl=VKMasale.Web.AdminListNavigation.Resolve(Url,listPath,Context.Request.Query["returnUrl"].ToString());
+    string WithReturn(string target)=>VKMasale.Web.AdminListNavigation.Link(target,listPath,returnUrl);
     ViewData["DetailTitle"]="Role permissions";
     var actions=Model.Permissions.Select(p=>p.ActionName).Distinct().OrderBy(a=>a=="View"?0:a=="Edit"?1:2).ThenBy(a=>a,StringComparer.OrdinalIgnoreCase).ToArray();
 }
 <div class="page-heading"><p class="eyebrow">Administration / Permissions</p><h1>Role permissions</h1><p class="muted">@Model.Role.Name</p></div>
 @if(TempData["Saved"] is string message){<p class="form-success" role="status">@message</p>}
 <section class="panel">
-    <form method="post" action="/admin/permissions/@Model.Role.Id" data-confirm="Save these permissions and revoke affected staff sessions?">
+    <form method="post" action="@WithReturn($"/admin/permissions/{Model.Role.Id}")" data-confirm="Save these permissions and revoke affected staff sessions?">
         @Html.AntiForgeryToken()
         <div class="selection-toolbar" data-selection-tools hidden>
             <span role="status" data-selection-count>@Model.Selected.Count of @Model.Permissions.Count selected</span>
@@ -37,6 +40,6 @@
             </tbody>
         </table></div>
         <p class="form-note">No permissions are granted by default. Settings edit requires view. User and role changes, password resets, role assignment and permission administration remain exclusive to Super Admin. Saving revokes affected staff sessions.</p>
-        <div class="form-actions editor-actions"><a href="/admin/permissions" class="secondary-button with-icon icon-cancel">Cancel</a><button class="primary-button with-icon icon-save save-button" type="submit">Save permissions</button></div>
+        <div class="form-actions editor-actions"><a href="@returnUrl" class="secondary-button with-icon icon-cancel">Cancel</a><button class="primary-button with-icon icon-save save-button" type="submit">Save permissions</button></div>
     </form>
 </section>

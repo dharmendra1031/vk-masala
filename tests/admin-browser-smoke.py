@@ -72,6 +72,22 @@ with sync_playwright() as pw:
     edit_url=row.get_by_role("link",name="Edit").get_attribute("href")
     assign_url=row.get_by_role("link",name="Assign roles").get_attribute("href")
     reset_url=row.get_by_role("link",name="Reset password").get_attribute("href")
+    filtered_url=page.url
+    for target in [edit_url,assign_url,reset_url]:
+        go(target)
+        page.get_by_role("link",name="Cancel").click()
+        expect(page).to_have_url(filtered_url)
+        expect(page.locator("#search")).to_have_value("test_employee")
+    go(edit_url)
+    page.get_by_role("button",name="Save user").click()
+    expect(page).to_have_url(filtered_url)
+    expect(page.get_by_role("status").filter(has_text="User details updated successfully.")).to_be_visible()
+    # A forged cross-origin return URL must fall back to the fixed list.
+    go(edit_url.split("?")[0]+"?returnUrl=https%3A%2F%2Fexample.invalid%2F")
+    expect(page.get_by_role("link",name="Cancel")).to_have_attribute("href","/admin/users")
+    page.get_by_role("button",name="Save user").click()
+    expect(page).to_have_url(base+"/admin/users")
+    page.goto(filtered_url)
     status=row.locator("button[type=submit]")
     status.click()
     expect(page.locator("dialog[open]")).to_be_visible()
@@ -121,9 +137,14 @@ with sync_playwright() as pw:
     view_permission.uncheck()
     expect(edit_permission).not_to_be_checked()
     # Leave without saving: permission changes are only local to this browser page.
+    go("/admin/permissions?search=Admin")
+    filtered_permissions=page.url
+    page.get_by_role("link",name="Configure permissions").first.click()
+    page.get_by_role("link",name="Cancel").click()
+    expect(page).to_have_url(filtered_permissions)
     routes=["preview","settings","users","users/create","roles","permissions","audit",
-            edit_url.removeprefix("/admin/"),assign_url.removeprefix("/admin/"),
-            reset_url.removeprefix("/admin/"),permission_url.removeprefix("/admin/")]
+            edit_url.split("?")[0].removeprefix("/admin/"),assign_url.split("?")[0].removeprefix("/admin/"),
+            reset_url.split("?")[0].removeprefix("/admin/"),permission_url.split("?")[0].removeprefix("/admin/")]
     for width,height in [(1440,900),(768,1024),(390,844)]:
         page.set_viewport_size({"width":width,"height":height})
         for route in routes:

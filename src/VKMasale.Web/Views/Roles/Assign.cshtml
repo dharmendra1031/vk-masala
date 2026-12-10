@@ -2,11 +2,14 @@
 @{
     Layout="_AdminLayout";
     ViewData["Title"]="Users";
+    const string listPath="/admin/users";
+    var returnUrl=VKMasale.Web.AdminListNavigation.Resolve(Url,listPath,Context.Request.Query["returnUrl"].ToString());
+    string WithReturn(string target)=>VKMasale.Web.AdminListNavigation.Link(target,listPath,returnUrl);
     ViewData["DetailTitle"]="Assign roles";
 }
 <div class="page-heading"><p class="eyebrow">Administration / Users</p><h1>Assign roles</h1><p class="muted">@Model.User.DisplayName (@Model.User.Username)</p></div>
 <section class="panel">
-    <form method="post" action="/admin/roles/assign/@Model.User.Id" data-confirm="Save these role assignments and revoke the existing session?">
+    <form method="post" action="@WithReturn($"/admin/roles/assign/{Model.User.Id}")" data-confirm="Save these role assignments and revoke the existing session?">
         @Html.AntiForgeryToken()
         <div class="selection-toolbar" data-selection-tools hidden>
             <div><label for="assignment-search">Search internal roles</label><input id="assignment-search" data-entry-focus data-role-search placeholder="Role name" /></div>
@@ -23,6 +26,6 @@
         }
         </div>
         <p class="form-note">Only internal staff roles are available here. Super Admin grants full administrative access. Other roles have basic dashboard access until permissions are configured. Saving revokes existing sessions.</p>
-        <div class="form-actions editor-actions"><a href="/admin/users" class="secondary-button with-icon icon-cancel">Cancel</a><button class="primary-button with-icon icon-save save-button" type="submit">Save roles</button></div>
+        <div class="form-actions editor-actions"><a href="@returnUrl" class="secondary-button with-icon icon-cancel">Cancel</a><button class="primary-button with-icon icon-save save-button" type="submit">Save roles</button></div>
     </form>
 </section>
