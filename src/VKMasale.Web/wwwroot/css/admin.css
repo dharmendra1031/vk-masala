@@ -176,3 +176,19 @@ button:disabled, fieldset:disabled button { cursor: not-allowed; opacity: .65; }
     .header-start { flex: 1; }
     .breadcrumbs { gap: 5px; }
 }
+
+/* Common form feedback — batch 03 */
+.confirm-dialog { width: min(440px, calc(100% - 32px)); border: 1px solid var(--border); border-radius: var(--panel-radius); padding: 24px; color: var(--text); background: var(--surface); box-shadow: 0 12px 40px #0f172a33; }
+.confirm-dialog::backdrop { background: #0f172a66; }
+.confirm-dialog p { color: var(--muted); margin: 12px 0 24px; overflow-wrap: anywhere; }
+.submit-status { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); margin: 8px; }
+.submit-status::before { content: ""; width: 14px; height: 14px; border: 2px solid var(--border); border-top-color: var(--accent); border-radius: 50%; animation: submit-spin .8s linear infinite; }
+@keyframes submit-spin { to { transform: rotate(360deg); } }
+form[aria-busy=true] :is(button,input)[aria-disabled=true] { opacity: .65; cursor: progress; }
+.form-success { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.feedback-dismiss { font: inherit; font-size: 20px; border: 0; background: transparent; color: inherit; cursor: pointer; padding: 0 8px; min-height: 32px; }
+.field-validation-error { display: block; margin-top: 5px; }
+.error-panel { width: min(100%, 520px); padding: 28px; }
+.error-code { color: var(--danger); font-size: 13px; font-weight: 650; }
+.error-panel .form-actions { margin-top: 24px; justify-content: flex-start; }
+@media (prefers-reduced-motion: reduce) { .submit-status::before { animation: none; } }

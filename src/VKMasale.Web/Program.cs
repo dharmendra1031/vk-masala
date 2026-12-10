@@ -122,7 +122,7 @@ builder.Services.AddRateLimiter(options =>
         context.Connection.RemoteIpAddress?.ToString() ?? "unknown",_=>new FixedWindowRateLimiterOptions
         { PermitLimit=30,Window=TimeSpan.FromMinutes(1),QueueLimit=0 }));
 });
-builder.Services.AddControllersWithViews();
+builder.Services.AddControllersWithViews(options => options.Filters.Add<AdminErrorFilter>());
 var app = builder.Build();
 
 // Admin routes require cookie authentication and the seeded SuperAdmin role.

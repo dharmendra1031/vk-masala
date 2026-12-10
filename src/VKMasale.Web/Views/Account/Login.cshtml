@@ -7,6 +7,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Admin Login | VK Masale</title>
     <link rel="stylesheet" href="/css/admin.css" />
+    <script src="/js/admin.js" defer></script>
 </head>
 <body class="login-body">
     <main class="panel login-panel">
@@ -17,8 +18,8 @@
             @Html.AntiForgeryToken()
             <div asp-validation-summary="All" class="form-errors" role="alert"></div>
             <div class="form-grid">
-                <div><label asp-for="Username">Username</label><input asp-for="Username" autocomplete="username" maxlength="80" required /></div>
-                <div><label asp-for="Password">Password</label><input asp-for="Password" type="password" autocomplete="current-password" maxlength="128" required /></div>
+                <div><label asp-for="Username">Username</label><input asp-for="Username" autocomplete="username" maxlength="80" required /><span asp-validation-for="Username"></span></div>
+                <div><label asp-for="Password">Password</label><input asp-for="Password" type="password" autocomplete="current-password" maxlength="128" required /><span asp-validation-for="Password"></span></div>
             </div>
             <button class="primary-button" type="submit">Sign in</button>
         </form>

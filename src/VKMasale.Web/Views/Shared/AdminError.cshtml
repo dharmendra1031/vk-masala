@@ -1,0 +1,21 @@
+@model VKMasale.Web.AdminErrorModel
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Unable to continue | VK Masale</title>
+    <link rel="stylesheet" href="/css/admin.css" />
+</head>
+<body class="login-body">
+    <main class="panel error-panel">
+        <div class="login-brand"><span class="brand-mark" aria-hidden="true">VK</span><strong>VK Masale</strong></div>
+        <p class="error-code">Request status @Model.Status</p>
+        <h1>Unable to continue</h1>
+        <p>@Model.Message</p>
+        <div class="form-actions">
+            <a class="primary-button" href="@(Model.SignedIn?"/admin/preview":"/admin/login")">@(Model.SignedIn?"Return to dashboard":"Return to sign in")</a>
+        </div>
+    </main>
+</body>
+</html>

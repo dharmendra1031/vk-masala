@@ -5,7 +5,7 @@
 }
 <div class="page-heading"><p class="eyebrow">Administration / Users</p><h1>Reset password</h1><p class="muted">@Model.DisplayName (@Model.Username)</p></div>
 <section class="panel">
-    <form method="post" action="/admin/users/@Model.Id/reset">
+    <form method="post" action="/admin/users/@Model.Id/reset" data-confirm="Reset this password and revoke the existing session?">
         @Html.AntiForgeryToken()
         <div class="form-grid"><div><label for="password">New password *</label><input id="password" name="password" type="password" required minlength="12" maxlength="128" autocomplete="new-password" /></div></div>
         <p class="muted">This resets the lockout and revokes the user's existing session.</p>

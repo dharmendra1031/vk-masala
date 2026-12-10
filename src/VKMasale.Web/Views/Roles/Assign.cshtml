@@ -5,7 +5,7 @@
 }
 <div class="page-heading"><p class="eyebrow">Administration / Users</p><h1>Assign roles</h1><p class="muted">@Model.User.DisplayName (@Model.User.Username)</p></div>
 <section class="panel">
-    <form method="post" action="/admin/roles/assign/@Model.User.Id">
+    <form method="post" action="/admin/roles/assign/@Model.User.Id" data-confirm="Save these role assignments and revoke the existing session?">
         @Html.AntiForgeryToken()
         <div class="form-grid">
         @foreach(var role in Model.Roles)

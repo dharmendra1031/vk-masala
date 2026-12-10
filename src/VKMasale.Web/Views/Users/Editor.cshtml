@@ -11,12 +11,13 @@
         <input asp-for="Id" type="hidden" />
         <div asp-validation-summary="All" class="form-errors" role="alert"></div>
         <div class="form-grid">
-            <div><label asp-for="DisplayName">Full name *</label><input asp-for="DisplayName" required maxlength="150" /></div>
+            <div><label asp-for="DisplayName">Full name *</label><input asp-for="DisplayName" required maxlength="150" /><span asp-validation-for="DisplayName"></span></div>
             <div><label asp-for="Username">Username *</label>
                 @if(Model.Id==0){<input asp-for="Username" required maxlength="80" autocomplete="off" />}
                 else{<input asp-for="Username" readonly />}
+                <span asp-validation-for="Username"></span>
             </div>
-            @if(Model.Id==0){<div><label asp-for="Password">Initial password *</label><input name="Password" id="Password" type="password" required minlength="12" maxlength="128" autocomplete="new-password" /><p class="muted">Minimum 12 characters.</p></div>}
+            @if(Model.Id==0){<div><label asp-for="Password">Initial password *</label><input name="Password" id="Password" type="password" required minlength="12" maxlength="128" autocomplete="new-password" /><span asp-validation-for="Password"></span><p class="muted">Minimum 12 characters.</p></div>}
         </div>
         <div class="form-actions user-actions"><a href="/admin/users" class="logout-button">Cancel</a><button type="submit" class="primary-button">Save user</button></div>
     </form>

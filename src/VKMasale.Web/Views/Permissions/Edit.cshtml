@@ -6,7 +6,7 @@
 <div class="page-heading"><p class="eyebrow">Administration / Permissions</p><h1>Role permissions</h1><p class="muted">@Model.Role.Name</p></div>
 @if(TempData["Saved"] is string message){<p class="form-success" role="status">@message</p>}
 <section class="panel">
-    <form method="post" action="/admin/permissions/@Model.Role.Id">
+    <form method="post" action="/admin/permissions/@Model.Role.Id" data-confirm="Save these permissions and revoke affected staff sessions?">
         @Html.AntiForgeryToken()
         <div class="user-table-wrap"><table class="user-table">
             <thead><tr><th>Module</th><th>View</th><th>Edit</th></tr></thead>

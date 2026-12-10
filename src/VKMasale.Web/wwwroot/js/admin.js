@@ -47,3 +47,91 @@
     toggle.hidden = false;
     render();
 })();
+
+/* Common form feedback; preserve normal MVC form submission. */
+(() => {
+    "use strict";
+    const busy = new Map();
+    const approved = new WeakSet();
+    let pending = null;
+    const dialog = document.createElement("dialog");
+    dialog.className = "confirm-dialog";
+    dialog.setAttribute("aria-labelledby", "confirm-title");
+    dialog.setAttribute("aria-describedby", "confirm-message");
+    dialog.innerHTML = '<h2 id="confirm-title">Confirm action</h2><p id="confirm-message"></p><div class="form-actions"><button type="button" class="secondary-button" data-cancel>Cancel</button><button type="button" class="primary-button" data-confirm>Confirm</button></div>';
+    document.body.append(dialog);
+    const cancel = dialog.querySelector("[data-cancel]");
+    cancel.addEventListener("click", () => dialog.close("cancel"));
+    dialog.querySelector("[data-confirm]").addEventListener("click", () => dialog.close("confirm"));
+    dialog.addEventListener("close", () => {
+        const item = pending;
+        pending = null;
+        if (!item) return;
+        if (dialog.returnValue !== "confirm") { item.focus?.focus(); return; }
+        approved.add(item.form);
+        try {
+            if (item.submitter) item.form.requestSubmit(item.submitter);
+            else item.form.requestSubmit();
+        } finally { approved.delete(item.form); }
+    });
+    document.addEventListener("submit", event => {
+        const form = event.target;
+        if (!(form instanceof HTMLFormElement) || form.method.toLowerCase() !== "post" || event.defaultPrevented) return;
+        if (busy.has(form) || pending) { event.preventDefault(); return; }
+        const message = form.dataset.confirm;
+        if (message && !approved.has(form)) {
+            if (typeof dialog.showModal === "function") {
+                event.preventDefault();
+                pending = {form, submitter: event.submitter, focus: document.activeElement};
+                dialog.returnValue = "";
+                dialog.querySelector("#confirm-message").textContent = message;
+                dialog.showModal();
+                cancel.focus();
+                return;
+            }
+            if (!window.confirm(message)) { event.preventDefault(); return; }
+        }
+        const buttons = Array.from(form.querySelectorAll('button[type="submit"],input[type="submit"],button:not([type])'));
+        const state = buttons.map(button => ({button, aria: button.getAttribute("aria-disabled")}));
+        form.setAttribute("aria-busy", "true");
+        buttons.forEach(button => button.setAttribute("aria-disabled", "true"));
+        const status = document.createElement("span");
+        status.className = "submit-status";
+        status.setAttribute("role", "status");
+        status.textContent = "Processing…";
+        if (event.submitter) event.submitter.insertAdjacentElement("afterend", status);
+        else form.append(status);
+        busy.set(form,{state,status});
+    });
+    window.addEventListener("pageshow", () => {
+        for (const [form,data] of busy) {
+            form.removeAttribute("aria-busy");
+            for (const {button,aria} of data.state) {
+                if (aria === null) button.removeAttribute("aria-disabled");
+                else button.setAttribute("aria-disabled",aria);
+            }
+            data.status.remove();
+        }
+        busy.clear();
+    });
+    document.querySelectorAll(".form-success").forEach(message => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "feedback-dismiss";
+        button.setAttribute("aria-label","Dismiss notification");
+        button.textContent = "×";
+        button.addEventListener("click", () => {
+            message.hidden = true;
+            document.querySelector("main")?.focus();
+        });
+        message.append(button);
+    });
+    document.querySelectorAll("[data-valmsg-for]").forEach(message => {
+        const field = Array.from(message.closest("form")?.elements ?? []).find(el => el.name === message.dataset.valmsgFor);
+        if (!field) return;
+        if (!message.id) message.id = "validation-" + field.id;
+        const described = (field.getAttribute("aria-describedby") || "").split(/\s+/).filter(Boolean);
+        if (!described.includes(message.id)) field.setAttribute("aria-describedby",[...described,message.id].join(" "));
+        if (message.classList.contains("field-validation-error")) field.setAttribute("aria-invalid","true");
+    });
+})();

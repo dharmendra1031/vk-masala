@@ -5,8 +5,8 @@ Existing MVC/Razor and one shared admin.css. No frontend framework, additional d
 | Batch | Scope | Status |
 |---|---|---|
 | 01 | Common design system | PASS (48486808026) |
-| 02 | Common admin layout | Pending CI |
-| 03 | Common form and feedback | Pending |
+| 02 | Common admin layout | PASS (48487502265) |
+| 03 | Common form and feedback | Pending CI |
 | 04 | Login and dashboard | Pending |
 | 05 | Company settings | Pending |
 | 06 | User management | Pending |
@@ -21,3 +21,6 @@ CI checks served CSS and palette contrast, plus existing integrated HTTP/SQL acc
 
 ## Batch 02 common shell
 Shared permission-filtered Razor navigation, inline SVG icons, 240px/64px desktop sidebar, sticky header, mobile expandable navigation, native account disclosure and logout, breadcrumbs and active-state accessibility. Desktop collapse is remembered per browser via localStorage; no server preference or personal data is stored. Mobile menu is inline rather than an overlay; Escape closes it and restores toggle focus. Without JS the sidebar remains visible and native profile disclosure works. Official logo, full localization, precise subpage breadcrumb labels and actual browser/keyboard verification remain pending. No backend or database changes. CI verifies shell markup and asset serving; it does not execute browser JavaScript.
+
+## Batch 03 common form feedback
+Normal POST/redirect/GET, no AJAX or new dependency. Shared script adds a submit-event guard and processing status to POST forms (no input values disabled), restores state on pageshow, and confirms account status, password reset, role assignment and permission changes through a native dialog with browser confirm fallback. Success remains server-confirmed inline notification with dismiss control. Server-side field messages added to login, user editor and company settings. HTML admin MVC error results render an encoded error view with original status codes; non-HTML clients retain existing responses. This does not cover all middleware errors, network outages or unhandled exceptions. Client duplicate-submit guard is not backend idempotency. Browser JS, focus and visual verification remain for batch 09. No database, authorization or business rule changes.

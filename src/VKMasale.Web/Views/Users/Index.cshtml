@@ -22,7 +22,7 @@
                 {
                     <a href="/admin/roles/assign/@user.Id">Assign roles</a>
                     <a href="/admin/users/@user.Id/reset">Reset password</a>
-                    <form method="post" action="/admin/users/@user.Id/status">@Html.AntiForgeryToken()<input type="hidden" name="active" value="@(user.IsActive?"false":"true")" /><button class="logout-button" type="submit">@(user.IsActive?"Deactivate":"Activate")</button></form>
+                    <form method="post" action="/admin/users/@user.Id/status" data-confirm="@(user.IsActive?"Deactivate this user and revoke their session?":"Activate this user account?")">@Html.AntiForgeryToken()<input type="hidden" name="active" value="@(user.IsActive?"false":"true")" /><button class="logout-button" type="submit">@(user.IsActive?"Deactivate":"Activate")</button></form>
                 }
             </div>}</td></tr>
         }
