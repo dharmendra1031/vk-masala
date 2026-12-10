@@ -16,6 +16,7 @@
         <div class="login-brand">@await Html.PartialAsync("_BrandMark",brand)<span><strong>@brand.Name</strong><small>Business ERP · Administration</small></span></div>
         <h1>Admin login</h1>
         <p class="muted">Sign in with your authorized account.</p>
+        @if(TempData["PasswordChanged"] is string message){<p class="form-success" role="status">@message</p>}
         <form method="post" action="/admin/login" class="login-form" data-entry-flow="submit">
             @Html.AntiForgeryToken()
             <div asp-validation-summary="All" class="form-errors" role="alert"></div>

@@ -1,0 +1,30 @@
+@model VKMasale.Data.ManagedUser
+@{
+    Layout="_AdminLayout";
+    ViewData["Title"]="My profile";
+}
+<div class="page-heading"><h1>My profile</h1><p class="muted">Your account information and password.</p></div>
+<section class="panel">
+    <h2>Account information</h2>
+    <div class="form-grid">
+        <div><label>Full name</label><strong>@Model.DisplayName</strong></div>
+        <div><label>Username</label><strong>@Model.Username</strong></div>
+        <div><label>Roles</label><p>@(Model.RoleNames??"Not assigned")</p></div>
+        <div><label>Account status</label><p><span class="activity-status activity-success">Active</span></p></div>
+        <div><label>Last login (IST)</label><p>@(Model.LastLoginUtc?.AddMinutes(330).ToString("dd MMM yyyy HH:mm",System.Globalization.CultureInfo.InvariantCulture)??"Never")</p></div>
+    </div>
+</section>
+<section class="panel user-editor-panel">
+    <h2>Change password</h2>
+    <form method="post" action="/admin/profile/password" data-entry-flow="focus" data-confirm="Change your password and sign out?">
+        @Html.AntiForgeryToken()
+        @Html.ValidationSummary(true,null,new {@class="form-errors",role="alert"})
+        <div class="form-grid">
+            <div><label for="currentPassword">Current password *</label><div class="password-control"><input id="currentPassword" name="currentPassword" data-entry-focus type="password" required maxlength="128" autocomplete="current-password" /><button type="button" class="password-toggle" data-password-toggle="currentPassword" aria-controls="currentPassword" aria-pressed="false" hidden>Show</button></div>@Html.ValidationMessage("currentPassword")</div>
+            <div><label for="newPassword">New password *</label><div class="password-control"><input id="newPassword" name="newPassword" type="password" required minlength="12" maxlength="128" autocomplete="new-password" /><button type="button" class="password-toggle" data-password-toggle="newPassword" aria-controls="newPassword" aria-pressed="false" hidden>Show</button></div>@Html.ValidationMessage("newPassword")<p class="muted">Minimum 12 characters.</p></div>
+            <div><label for="confirmPassword">Confirm password *</label><div class="password-control"><input id="confirmPassword" name="confirmPassword" data-match-password="newPassword" type="password" required minlength="12" maxlength="128" autocomplete="new-password" /><button type="button" class="password-toggle" data-password-toggle="confirmPassword" aria-controls="confirmPassword" aria-pressed="false" hidden>Show</button></div>@Html.ValidationMessage("confirmPassword")<span class="field-validation-error" data-password-mismatch hidden>Passwords do not match.</span></div>
+        </div>
+        <p class="form-note">Changing your password signs you out. Sign in again with your new password.</p>
+        <div class="form-actions editor-actions"><a class="secondary-button with-icon icon-cancel" href="/admin/preview">Cancel</a><button class="primary-button with-icon icon-key" type="submit">Change password</button></div>
+    </form>
+</section>

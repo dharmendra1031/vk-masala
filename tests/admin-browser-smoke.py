@@ -29,6 +29,11 @@ with sync_playwright() as pw:
     expect(page.locator("#Password")).to_have_attribute("type","password")
     page.locator("#Password").press("Enter")
     expect(page.locator("#admin-shell")).to_be_visible()
+    page.locator("#profile-menu summary").click()
+    page.get_by_role("link",name="My profile").click()
+    expect(page.get_by_role("heading",name="My profile")).to_be_visible()
+    expect(page.locator("#currentPassword")).to_be_focused()
+    check_width()
     go("/admin/users/create")
     expect(page.locator("#DisplayName")).to_be_focused()
     page.locator("#DisplayName").press("Enter")
@@ -144,7 +149,7 @@ with sync_playwright() as pw:
     page.get_by_role("link",name="Configure permissions").first.click()
     page.get_by_role("link",name="Cancel").click()
     expect(page).to_have_url(filtered_permissions)
-    routes=["preview","settings","users","users/create","roles","permissions","audit",
+    routes=["preview","settings","users","users/create","roles","permissions","audit","profile",
             edit_url.split("?")[0].removeprefix("/admin/"),assign_url.split("?")[0].removeprefix("/admin/"),
             reset_url.split("?")[0].removeprefix("/admin/"),permission_url.split("?")[0].removeprefix("/admin/")]
     for width,height in [(1440,900),(768,1024),(390,844)]:

@@ -106,6 +106,31 @@ public sealed partial class UserStore(SqlConnectionFactory factory)
         return (int?)await cmd.ExecuteScalarAsync(ct)==1;
     }
 
+    public async Task<bool> ChangeOwnPasswordAsync(int id,Guid stamp,Func<string,bool> verify,string newHash,CancellationToken ct)
+    {
+        await using var db=factory.CreateConnection();
+        await db.OpenAsync(ct);
+        await using var tx=(SqlTransaction)await db.BeginTransactionAsync(ct);
+        await using var cmd=db.CreateCommand();
+        cmd.Transaction=tx;
+        cmd.CommandText="SELECT PasswordHash FROM dbo.Users WITH (UPDLOCK,ROWLOCK) WHERE Id=@id AND SecurityStamp=@stamp AND IsActive=1";
+        cmd.Parameters.Add("@id",SqlDbType.Int).Value=id;
+        cmd.Parameters.Add("@stamp",SqlDbType.UniqueIdentifier).Value=stamp;
+        if(await cmd.ExecuteScalarAsync(ct) is not string hash) return false;
+        if(!verify(hash))
+        {
+            await AuditLogStore.AppendAsync(db,tx,id,"Authentication","Change password",id,"Denied",ct);
+            await tx.CommitAsync(ct);
+            return false;
+        }
+        cmd.CommandText="UPDATE dbo.Users SET PasswordHash=@hash,SecurityStamp=NEWID(),FailedAttempts=0,LockedUntilUtc=NULL WHERE Id=@id AND SecurityStamp=@stamp";
+        cmd.Parameters.Add("@hash",SqlDbType.NVarChar,512).Value=newHash;
+        if(await cmd.ExecuteNonQueryAsync(ct)!=1) return false;
+        await AuditLogStore.AppendAsync(db,tx,id,"Authentication","Change password",id,"Success",ct);
+        await tx.CommitAsync(ct);
+        return true;
+    }
+
     public async Task RevokeAsync(int id,Guid stamp,CancellationToken ct)
     {
         await using var db=factory.CreateConnection();

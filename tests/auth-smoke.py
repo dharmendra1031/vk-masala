@@ -38,6 +38,29 @@ assert 'aria-label="Admin navigation"' in login(a,password)
 assert 'aria-label="Admin navigation"' in login(b,password)
 assert "Admin login" in get(a,"/admin/settings")
 assert "Settings" in get(b,"/admin/settings")
+# Self-service profile and password change, restoring the original CI password before lockout checks.
+assert "Admin login" in get(client(),"/admin/profile")
+profile=get(b,"/admin/profile")
+assert "My profile" in profile and os.environ["VK_BOOTSTRAP_USERNAME"] in profile
+changed="TemporaryProfile!2026"
+if changed==password: changed="TemporaryProfile!2027"
+fields={"currentPassword":password,"newPassword":changed,"confirmPassword":changed}
+try:
+    post(b,"/admin/profile/password",fields)
+    raise AssertionError("Password change CSRF bypass")
+except urllib.error.HTTPError as e: assert e.code==400
+def change(c,old,new,confirm):
+    return post(c,"/admin/profile/password",{"currentPassword":old,"newPassword":new,"confirmPassword":confirm,
+        "__RequestVerificationToken":token(get(c,"/admin/profile"))})
+assert "Current password is incorrect" in change(b,"wrong-password",changed,changed)
+assert "Passwords do not match" in change(b,password,changed,"different")
+assert "Choose a different password" in change(b,password,password,password)
+assert "Password changed successfully" in change(b,password,changed,changed)
+assert "Admin login" in get(b,"/admin/profile")
+assert "Invalid credentials" in login(client(),password)
+assert "Admin navigation" in login(b,changed)
+assert "Password changed successfully" in change(b,changed,password,password)
+assert "Admin navigation" in login(b,password)
 # Lockout tested last so the account remains available for the settings regression suite before this script.
 c=client()
 for _ in range(5):
