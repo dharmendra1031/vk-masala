@@ -8,7 +8,7 @@
     var pages=Math.Max(1L,(Model.Total+Model.PageSize-1)/Model.PageSize);
 }
 <div class="page-heading user-heading"><div><h1>User management</h1><p class="muted">Manage internal user accounts.</p></div>
-    @if(isAdmin){<a href="/admin/users/create" class="primary-button">+ Add user</a>}
+    @if(isAdmin){<a href="/admin/users/create" class="primary-button with-icon icon-plus">Add user</a>}
 </div>
 @if(TempData["Saved"] is string message){<p class="form-success" role="status">@message</p>}
 <section class="panel">
@@ -17,7 +17,7 @@
         <div><label for="status">Status</label><select id="status" name="status"><option value="">All statuses</option><option value="active" selected="@(Model.Status=="active")">Active</option><option value="inactive" selected="@(Model.Status=="inactive")">Inactive</option></select></div>
         <div><label for="roleId">Role</label><select id="roleId" name="roleId"><option value="">All internal roles</option>@foreach(var role in Model.Roles){<option value="@role.Id" selected="@(Model.RoleId==role.Id)">@(role.Name=="SuperAdmin"?"Super Admin":role.Name)</option>}</select></div>
         <div><label for="pageSize">Rows</label><select id="pageSize" name="pageSize">@foreach(var size in new[]{10,25,50}){<option value="@size" selected="@(Model.PageSize==size)">@size</option>}</select></div>
-        <div class="filter-actions"><button type="submit" class="primary-button">Search</button><a href="/admin/users" class="secondary-button">Clear</a></div>
+        <div class="filter-actions"><button type="submit" class="primary-button with-icon icon-search">Search</button><a href="/admin/users" class="secondary-button with-icon icon-clear">Clear</a></div>
     </form>
     <div class="list-summary"><strong data-user-total="@Model.Total">@Model.Total matching users</strong><span class="muted">Name A–Z</span></div>
     <div class="user-table-wrap" role="region" aria-label="User accounts" tabindex="0"><table class="user-table">
@@ -28,15 +28,15 @@
             <tr data-user-id="@user.Id"><td><strong>@user.DisplayName</strong>@if(user.Id.ToString()==actorId){<small class="current-user">You</small>}</td><td>@user.Username</td><td>@(user.RoleNames??"Not assigned")</td><td><span class="activity-status @(user.IsActive?"activity-success":"account-inactive")">@(user.IsActive?"Active":"Inactive")</span></td><td>@(user.LastLoginUtc?.AddMinutes(330).ToString("dd MMM yyyy HH:mm",System.Globalization.CultureInfo.InvariantCulture) ?? "Never")</td>
             @if(isAdmin)
             {
-                <td class="action-cell"><details class="row-actions"><summary aria-label="Actions for @user.DisplayName" title="Actions"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><circle cx="5" cy="12" r="1.7" /><circle cx="12" cy="12" r="1.7" /><circle cx="19" cy="12" r="1.7" /></svg></summary><div class="row-action-list">
-                    <a href="/admin/users/@user.Id/edit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m16 3 5 5M4 20l4-1 12-12-4-4L4 16z" /></svg>Edit</a>
+                <td class="action-cell"><div class="action-buttons">
+                    <a href="/admin/users/@user.Id/edit" class="action-button action-edit with-icon icon-edit" title="Edit user">Edit</a>
                     @if(user.Id.ToString()!=actorId)
                     {
-                        <a href="/admin/roles/assign/@user.Id"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3l8 3v6c0 5-4 8-8 10-4-2-8-5-8-10V6z M9 12l2 2 4-4" /></svg>Assign roles</a>
-                        <a href="/admin/users/@user.Id/reset"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M15 3a5 5 0 1 0 4 8L9 21H4v-5l10-10" /></svg>Reset password</a>
-                        <form method="post" action="/admin/users/@user.Id/status" data-confirm="@(user.IsActive?"Deactivate this user and revoke their session?":"Activate this user account?")">@Html.AntiForgeryToken()<input type="hidden" name="active" value="@(user.IsActive?"false":"true")" /><button class="@(user.IsActive?"danger-button":"activate-action")" type="submit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3v9 M5 6a9 9 0 1 0 14 0" /></svg>@(user.IsActive?"Deactivate":"Activate")</button></form>
+                        <a href="/admin/roles/assign/@user.Id" class="action-button action-permission with-icon icon-shield">Assign roles</a>
+                        <a href="/admin/users/@user.Id/reset" class="action-button action-reset with-icon icon-key">Reset password</a>
+                        <form method="post" action="/admin/users/@user.Id/status" data-confirm="@(user.IsActive?"Deactivate this user and revoke their session?":"Activate this user account?")">@Html.AntiForgeryToken()<input type="hidden" name="active" value="@(user.IsActive?"false":"true")" /><button class="action-button with-icon icon-activate @(user.IsActive?"action-destructive":"action-activate")" type="submit">@(user.IsActive?"Deactivate":"Activate")</button></form>
                     }
-                </div></details></td>
+                </div></td>
             }</tr>
         }
         @if(Model.Items.Count==0){<tr><td colspan="@(isAdmin?6:5)" class="empty-state"><strong>No users found.</strong><p class="muted">Try changing the search or filters.</p><a href="/admin/users">Clear filters</a></td></tr>}

@@ -8,13 +8,13 @@
     <p class="muted">Super Admin has all available permissions and exclusive security administration rights. External roles are not configurable here.</p>
     <form method="get" action="/admin/permissions" class="role-filters permission-filters">
         <div><label for="permission-search">Search roles</label><input id="permission-search" data-entry-focus name="search" maxlength="80" value="@ViewData["Search"]" placeholder="Role name" /></div>
-        <div class="filter-actions"><button type="submit" class="primary-button">Search</button><a href="/admin/permissions" class="secondary-button">Clear</a></div>
+        <div class="filter-actions"><button type="submit" class="primary-button with-icon icon-search">Search</button><a href="/admin/permissions" class="secondary-button with-icon icon-clear">Clear</a></div>
     </form>
     <div class="list-summary"><strong data-role-total="@Model.Count">@Model.Count configurable roles</strong></div>
     <div class="user-table-wrap" role="region" aria-label="Configurable roles" tabindex="0"><table class="user-table"><thead><tr><th scope="col">Role</th><th scope="col">Users</th><th scope="col">Granted permissions</th><th scope="col" class="action-cell">Actions</th></tr></thead><tbody>
         @foreach(var role in Model)
         {
-            <tr><td>@role.Name</td><td>@role.UserCount</td><td data-grant-count="@role.PermissionCount">@role.PermissionCount</td><td class="action-cell"><a class="secondary-button single-action" href="/admin/permissions/@role.Id">Configure permissions</a></td></tr>
+            <tr><td>@role.Name</td><td>@role.UserCount</td><td data-grant-count="@role.PermissionCount">@role.PermissionCount</td><td class="action-cell"><a class="action-button action-permission with-icon icon-shield" href="/admin/permissions/@role.Id">Configure permissions</a></td></tr>
         }
         @if(Model.Count==0){<tr><td colspan="4" class="empty-state">No configurable roles found. <a href="/admin/permissions">Clear search</a></td></tr>}
     </tbody></table></div>

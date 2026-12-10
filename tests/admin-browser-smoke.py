@@ -56,23 +56,23 @@ with sync_playwright() as pw:
     page.locator("#search").fill("test_employee")
     page.locator("#search").press("Enter")
     expect(page.locator("[data-user-total]")).to_have_attribute("data-user-total","1")
-    row=page.locator(".row-actions").first
-    height=row.locator("xpath=ancestor::tr").bounding_box()["height"]
-    row.locator("summary").click()
-    expect(row).to_have_attribute("open","")
-    expect(row.locator(".row-action-list")).to_be_visible()
-    assert abs(row.locator("xpath=ancestor::tr").bounding_box()["height"]-height)<1
+    row=page.locator(".action-buttons").first
+    expect(row.locator(".action-button")).to_have_count(4)
+    assert row.locator(".action-button").first.bounding_box()["height"]>=32
+    assert page.locator(".row-actions").count()==0
     page.screenshot(path=str(screens/"actions-desktop.png"))
     assert page.locator("nav[aria-label='User list pagination']").count()==0
     expect(page.get_by_role("columnheader",name="Last login (IST)")).to_be_visible()
-    row.locator("summary").press("Escape")
-    expect(row).not_to_have_attribute("open","")
-    expect(row.locator("summary")).to_be_focused()
-    row.locator("summary").click()
     edit_url=row.get_by_role("link",name="Edit").get_attribute("href")
     assign_url=row.get_by_role("link",name="Assign roles").get_attribute("href")
     reset_url=row.get_by_role("link",name="Reset password").get_attribute("href")
-    row.get_by_role("link",name="Reset password").click()
+    status=row.locator("button[type=submit]")
+    status.click()
+    expect(page.locator("dialog[open]")).to_be_visible()
+    page.keyboard.press("Escape")
+    expect(status).to_be_focused()
+    row.get_by_role("link",name="Reset password").focus()
+    row.get_by_role("link",name="Reset password").press("Enter")
     expect(page.locator("#password")).to_be_focused()
     page.locator("#password").fill("ExamplePassword123!")
     page.locator("#password").press("Enter")
@@ -139,40 +139,18 @@ with sync_playwright() as pw:
                     wrap.evaluate("el=>el.scrollLeft=0")
                 assert wrap.evaluate("el=>Array.from(el.querySelectorAll('td')).every(td=>getComputedStyle(td).overflowWrap!=='anywhere')")
             page.screenshot(path=str(screens/(route.replace("/","-")+"-"+str(width)+".png")),full_page=True)
-    # Verify menus at the horizontal end of the actual scroller on all sizes.
+    # Direct actions stay visible, clickable and contained by the scrolling table.
     for width,height in [(1440,900),(768,1024),(390,844)]:
         page.set_viewport_size({"width":width,"height":height})
-        for route in ["users?search=test_employee","roles"]:
+        for route,selector in [("users?search=test_employee",".action-buttons .action-button"),("roles",".row-rename-form .action-button")]:
             go("/admin/"+route)
-            row=page.locator(".row-actions").first
-            row.locator("summary").scroll_into_view_if_needed()
-            before=row.locator("xpath=ancestor::tr").bounding_box()["height"]
-            row.locator("summary").click()
-            panel=row.locator(".row-action-list")
-            expect(panel).to_be_visible()
-            assert abs(row.locator("xpath=ancestor::tr").bounding_box()["height"]-before)<1
-            assert panel.evaluate("el=>{const r=el.getBoundingClientRect();return r.left>=0&&r.top>=0&&r.right<=innerWidth+1&&r.bottom<=innerHeight+1;}")
-            action=panel.locator("a,button[type=submit]").first
+            action=page.locator(selector).first
+            action.scroll_into_view_if_needed()
+            expect(action).to_be_visible()
+            assert action.bounding_box()["height"]>=(44 if width<=900 else 32)
             assert action.evaluate("el=>{const r=el.getBoundingClientRect();const hit=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return !!hit&&el.contains(hit);}")
+            check_width()
             page.screenshot(path=str(screens/(route.split("?")[0]+"-actions-"+str(width)+".png")))
-            row.locator("summary").press("Escape")
-            expect(row).not_to_have_attribute("open","")
-    # Mobile touch context must not automatically focus the login field.
-    mobile=browser.new_context(viewport={"width":390,"height":844},is_mobile=True,has_touch=True)
-    mobile_page=mobile.new_page()
-    mobile_page.goto(base+"/admin/login")
-    expect(mobile_page.locator("#Username")).not_to_be_focused()
-    mobile_page.locator("#Username").fill(os.environ["VK_BOOTSTRAP_USERNAME"])
-    mobile_page.locator("#Password").fill(os.environ["VK_BOOTSTRAP_PASSWORD"])
-    mobile_page.locator("button[type=submit]").tap()
-    expect(mobile_page.locator("#admin-shell")).to_be_visible()
-    mobile_page.goto(base+"/admin/users?search=test_employee")
-    row=mobile_page.locator(".row-actions").first
-    row.locator("summary").scroll_into_view_if_needed()
-    row.locator("summary").tap()
-    expect(row.locator(".row-action-list")).to_be_visible()
-    row.get_by_role("link",name="Edit").tap()
-    expect(mobile_page.locator("#DisplayName")).to_be_visible()
     # Warm, authenticated loopback navigation baseline; no writes, screenshots or artificial delays during measurement.
     page.set_viewport_size({"width":1440,"height":900})
     perf_routes=routes+["users?search=test_employee"]
@@ -199,6 +177,21 @@ with sync_playwright() as pw:
         report["routes"][route]={"summary":summary,"samples":values}
         print("PERF /admin/"+route+" "+json.dumps(summary,separators=(",",":")),flush=True)
     (screens/"performance.json").write_text(json.dumps(report,indent=2)+"\n",encoding="utf-8")
+    # A second login revokes the first session by design. Run touch tests after the desktop timings.
+    mobile=browser.new_context(viewport={"width":390,"height":844},is_mobile=True,has_touch=True)
+    mobile_page=mobile.new_page()
+    mobile_page.goto(base+"/admin/login")
+    expect(mobile_page.locator("#Username")).not_to_be_focused()
+    mobile_page.locator("#Username").fill(os.environ["VK_BOOTSTRAP_USERNAME"])
+    mobile_page.locator("#Password").fill(os.environ["VK_BOOTSTRAP_PASSWORD"])
+    mobile_page.locator("button[type=submit]").tap()
+    expect(mobile_page.locator("#admin-shell")).to_be_visible()
+    mobile_page.goto(base+"/admin/users?search=test_employee")
+    edit=mobile_page.locator(".action-buttons").first.get_by_role("link",name="Edit")
+    edit.scroll_into_view_if_needed()
+    assert edit.bounding_box()["height"]>=44
+    edit.tap()
+    expect(mobile_page.locator("#DisplayName")).to_be_visible()
     assert not errors,errors
     browser.close()
 print("Chromium keyboard, native controls, password feedback, confirmation, desktop/tablet/mobile layout passed.")

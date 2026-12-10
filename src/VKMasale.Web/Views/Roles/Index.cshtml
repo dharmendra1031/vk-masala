@@ -17,7 +17,7 @@
         <input type="hidden" name="id" value="0" />
         <label for="new-role">Role name</label><input id="new-role" name="name" value="@(errorId==0?errorName:null)" aria-invalid="@(errorId==0?"true":null)" aria-describedby="@(errorId==0?"new-role-error":null)" required minlength="2" maxlength="80" />
         @if(errorId==0){<span class="field-validation-error" id="new-role-error" role="alert">@roleError</span>}
-        <button type="submit" class="primary-button">Add role</button>
+        <button type="submit" class="primary-button with-icon icon-plus">Add role</button>
     </form>
 </section>
 }
@@ -25,7 +25,7 @@
     <form method="get" action="/admin/roles" class="role-filters">
         <div><label for="role-search">Search roles</label><input id="role-search" data-entry-focus name="search" maxlength="80" value="@ViewData["Search"]" placeholder="Role name" /></div>
         <div><label for="role-type">Account type</label><select id="role-type" name="type"><option value="">All types</option><option value="internal" selected="@((string?)ViewData["Type"]=="internal")">Internal staff</option><option value="external" selected="@((string?)ViewData["Type"]=="external")">External account</option></select></div>
-        <div class="filter-actions"><button type="submit" class="primary-button">Search</button><a class="secondary-button" href="/admin/roles">Clear</a></div>
+        <div class="filter-actions"><button type="submit" class="primary-button with-icon icon-search">Search</button><a class="secondary-button with-icon icon-clear" href="/admin/roles">Clear</a></div>
     </form>
     @if(roleError is not null && errorId!=0 && !Model.Any(r=>r.Id==errorId && !r.IsSystem)){<p class="form-errors" role="alert">@roleError</p>}
     <div class="list-summary"><strong data-role-total="@Model.Count">@Model.Count matching roles</strong><span class="muted">Internal first · Role name A–Z</span></div>
@@ -38,14 +38,13 @@
             @if(role.IsSystem){<span class="muted">System role</span>}
             else if(User.IsInRole("SuperAdmin"))
             {
-                <details class="row-actions" open="@(errorId==role.Id)"><summary aria-label="Actions for @role.Name" title="Actions"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><circle cx="5" cy="12" r="1.7" /><circle cx="12" cy="12" r="1.7" /><circle cx="19" cy="12" r="1.7" /></svg></summary><div class="row-action-list">
                 <form method="post" action="/admin/roles/save" class="row-rename-form">
                     @Html.AntiForgeryToken()
                     <input type="hidden" name="id" value="@role.Id" />
                     <input name="name" value="@(errorId==role.Id?errorName:role.Name)" aria-label="Role name" aria-invalid="@(errorId==role.Id?"true":null)" aria-describedby="@(errorId==role.Id?$"role-error-{role.Id}":null)" required minlength="2" maxlength="80" />
                     @if(errorId==role.Id){<span class="field-validation-error" id="role-error-@role.Id" role="alert">@roleError</span>}
-                    <button type="submit" class="secondary-button">Rename</button>
-                </form></div></details>
+                    <button type="submit" class="action-button action-edit with-icon icon-edit">Rename</button>
+                </form>
             }
             </td></tr>
         }
