@@ -1,4 +1,5 @@
 import html,http.cookiejar,os,re,urllib.error,urllib.parse,urllib.request
+from datetime import datetime,timezone,timedelta
 base="http://127.0.0.1:5082"
 def client(): return urllib.request.build_opener(urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()))
 def get(c,p):
@@ -24,6 +25,29 @@ assert "Login" in filtered and "Denied" in filtered and "Update settings" not in
 ids=re.findall(r'data-audit-id="(\d+)"',page)
 assert ids and list(map(int,ids))==sorted(map(int,ids),reverse=True)
 assert "No audit entries found." in get(a,"/admin/audit?actorId=2147483647")
+assert "Time (IST)" in page and "UTC+05:30" in page
+assert re.search(r'datetime="[^"]+Z"',page)
+today=datetime.now(timezone(timedelta(hours=5,minutes=30))).date().isoformat()
+day=get(a,"/admin/audit?fromDate="+today+"&toDate="+today)
+assert re.findall(r'data-audit-id="(\d+)"',day)
+assert "No audit entries found." in get(a,"/admin/audit?fromDate=2099-01-01&toDate=2099-01-01")
+by_user=get(a,"/admin/audit?username="+urllib.parse.quote(user)+"&module=Authentication&outcome=Success")
+assert "Login" in by_user and re.findall(r'data-audit-id="(\d+)"',by_user)
+assert "No audit entries found." in get(a,"/admin/audit?username=nonexistent-audit-user")
+first=get(a,"/admin/audit?pageSize=10")
+first_ids=list(map(int,re.findall(r'data-audit-id="(\d+)"',first)))
+assert len(first_ids)==10
+cursor=re.search(r'data-audit-next="(\d+)"',first).group(1)
+assert int(cursor)==first_ids[-1]
+older=get(a,"/admin/audit?pageSize=10&beforeId="+cursor)
+older_ids=list(map(int,re.findall(r'data-audit-id="(\d+)"',older)))
+assert older_ids and len(older_ids)<=10 and max(older_ids)<min(first_ids)
+assert "Newest entries" in older
+for path in ["/admin/audit?pageSize=999","/admin/audit?fromDate=bad","/admin/audit?fromDate=2026-12-10&toDate=2026-12-09","/admin/audit?beforeId=0"]:
+    try:
+        get(a,path)
+        raise AssertionError("Invalid audit filter accepted")
+    except urllib.error.HTTPError as e: assert e.code==400
 role_page=get(a,"/admin/roles")
 rid=re.search(r'data-role-id="(\d+)"><td>Product Manager</td>',role_page).group(1)
 uid=re.search(r'/admin/users/(\d+)/edit',get(a,"/admin/users?search=test_employee")).group(1)

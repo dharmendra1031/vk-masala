@@ -6,38 +6,53 @@
     var selectedModule=ViewData["Module"] as string;
     var selectedOutcome=ViewData["Outcome"] as string;
     var selectedActor=ViewData["ActorId"];
+    var username=ViewData["Username"] as string;
+    var fromDate=ViewData["FromDate"] as string;
+    var toDate=ViewData["ToDate"] as string;
+    var pageSize=(int)(ViewData["PageSize"]??100);
+    var modules=ViewData["Modules"] as List<string> ?? new List<string>();
 }
-<div class="page-heading"><p class="eyebrow">Administration / Audit log</p><h1>Audit log</h1><p class="muted">Read-only record of important administrative actions. All times are UTC.</p></div>
+<div class="page-heading"><h1>Audit log</h1><p class="muted">Read-only record of important administrative actions. Dates and times are shown in IST (UTC+05:30).</p></div>
 <section class="panel">
-    <form method="get" action="/admin/audit" class="user-search">
-        <label for="module">Module</label>
-        <select id="module" name="module">
-            <option value="">All modules</option>
-            @foreach(var m in new[]{"Authentication","Settings","Users","Roles","Permissions"})
-            {<option value="@m" selected="@(selectedModule==m)">@m</option>}
-        </select>
-        <label for="outcome">Outcome</label>
-        <select id="outcome" name="outcome">
-            <option value="">All outcomes</option>
-            @foreach(var o in new[]{"Success","Denied"})
-            {<option value="@o" selected="@(selectedOutcome==o)">@o</option>}
-        </select>
-        <label for="actorId">Actor ID</label><input type="number" min="1" name="actorId" id="actorId" value="@ViewData["ActorId"]" />
-        <button class="primary-button" type="submit">Filter</button>
-        <a href="/admin/audit">Clear</a>
+    <form method="get" action="/admin/audit" class="audit-filters">
+        <div><label for="fromDate">From date (IST)</label><input type="date" id="fromDate" name="fromDate" value="@fromDate" /></div>
+        <div><label for="toDate">To date (IST)</label><input type="date" id="toDate" name="toDate" value="@toDate" /></div>
+        <div><label for="username">Username</label><input id="username" name="username" value="@username" maxlength="150" placeholder="Search username" /></div>
+        <div><label for="module">Module</label>
+        <select id="module" name="module"><option value="">All modules</option>
+            @foreach(var m in modules){<option value="@m" selected="@(selectedModule==m)">@m</option>}
+        </select></div>
+        <div><label for="outcome">Outcome</label>
+        <select id="outcome" name="outcome"><option value="">All outcomes</option>
+            @foreach(var o in new[]{"Success","Denied"}){<option value="@o" selected="@(selectedOutcome==o)">@o</option>}
+        </select></div>
+        <div><label for="actorId">Actor ID (optional)</label><input type="number" min="1" name="actorId" id="actorId" value="@selectedActor" /></div>
+        <div><label for="pageSize">Rows</label><select id="pageSize" name="pageSize">
+            @foreach(var size in new[]{10,25,50,100}){<option value="@size" selected="@(pageSize==size)">@size</option>}
+        </select></div>
+        <div class="filter-actions"><button class="primary-button" type="submit">Filter</button><a class="secondary-button" href="/admin/audit">Clear</a></div>
     </form>
-    <div class="user-table-wrap"><table class="user-table">
-        <thead><tr><th>UTC time</th><th>Actor</th><th>Module</th><th>Action</th><th>Target ID</th><th>Outcome</th></tr></thead>
+    <div class="list-summary"><strong data-audit-count="@Model.Count">@Model.Count entries shown</strong><span class="muted">Newest first · Read-only</span></div>
+    <div class="user-table-wrap"><table class="user-table audit-table">
+        <thead><tr><th>Time (IST)</th><th>Actor</th><th>Module</th><th>Action</th><th>Target ID</th><th>Outcome</th></tr></thead>
         <tbody>
         @foreach(var row in Model)
         {
-            <tr data-audit-id="@row.Id"><td>@row.OccurredUtc.ToString("yyyy-MM-dd HH:mm:ss.fff")</td><td>@(row.Username??"Unknown / system") @if(row.ActorUserId.HasValue){<small>(#@row.ActorUserId)</small>}</td><td>@row.ModuleName</td><td>@row.ActionName</td><td>@row.TargetId</td><td>@row.Outcome</td></tr>
+            var local=new DateTimeOffset(DateTime.SpecifyKind(row.OccurredUtc,DateTimeKind.Utc)).ToOffset(TimeSpan.FromMinutes(330));
+            <tr data-audit-id="@row.Id"><td><time datetime="@(DateTime.SpecifyKind(row.OccurredUtc,DateTimeKind.Utc).ToString("O"))" title="@(row.OccurredUtc.ToString("yyyy-MM-dd HH:mm:ss.fff")+" UTC")">@local.ToString("dd MMM yyyy HH:mm:ss",System.Globalization.CultureInfo.InvariantCulture)</time></td><td><strong>@(row.Username??"Unknown / system")</strong>@if(row.ActorUserId.HasValue){<small class="current-user">#@row.ActorUserId</small>}</td><td>@row.ModuleName</td><td>@row.ActionName</td><td>@(row.TargetId?.ToString()??"—")</td><td><span class="activity-status @(row.Outcome=="Success"?"activity-success":"activity-denied")">@row.Outcome</span></td></tr>
         }
-        @if(Model.Count==0){<tr><td colspan="6">No audit entries found.</td></tr>}
+        @if(Model.Count==0){<tr><td colspan="6" class="empty-state"><strong>No audit entries found.</strong><p class="muted">Try changing the date range or filters.</p><a href="/admin/audit">Clear filters</a></td></tr>}
         </tbody>
     </table></div>
-    @if(ViewData["NextId"] is long next)
-    {
-        <a asp-controller="Audit" asp-action="Index" asp-route-module="@selectedModule" asp-route-outcome="@selectedOutcome" asp-route-actorId="@selectedActor" asp-route-beforeId="@next">Older entries</a>
-    }
+    <nav class="list-pagination" aria-label="Audit log pagination">
+        @if(ViewData["BeforeId"] is long)
+        {
+            <a class="secondary-button" asp-controller="Audit" asp-action="Index" asp-route-module="@selectedModule" asp-route-outcome="@selectedOutcome" asp-route-actorId="@selectedActor" asp-route-username="@username" asp-route-fromDate="@fromDate" asp-route-toDate="@toDate" asp-route-pageSize="@pageSize">Newest entries</a>
+        }
+        @if(ViewData["NextId"] is long next)
+        {
+            <a class="secondary-button" data-audit-next="@next" asp-controller="Audit" asp-action="Index" asp-route-module="@selectedModule" asp-route-outcome="@selectedOutcome" asp-route-actorId="@selectedActor" asp-route-username="@username" asp-route-fromDate="@fromDate" asp-route-toDate="@toDate" asp-route-pageSize="@pageSize" asp-route-beforeId="@next">Older entries</a>
+        }
+        else{<span class="muted">End of matching entries</span>}
+    </nav>
 </section>

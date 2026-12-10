@@ -10,8 +10,8 @@ Existing MVC/Razor and one shared admin.css. No frontend framework, additional d
 | 04 | Login and dashboard | PASS (48488605732) |
 | 05 | Company settings | PASS (48489098547) |
 | 06 | User management | PASS (48489949242) |
-| 07 | Roles and permissions | Pending CI |
-| 08 | Audit log | Pending |
+| 07 | Roles and permissions | PASS (48491384506) |
+| 08 | Audit log | Pending CI |
 | 09 | Browser and regression acceptance | Pending |
 
 ## Batch 01 design tokens
@@ -36,3 +36,6 @@ User list uses parameterized SQL search, active/inactive and internal-role filte
 
 ## Batch 07
 Role list has name and internal/external filters; permission role list has search and real grant counts, visible only to Super Admin. Assignment has local search and selection count; hidden roles retain selection, and bulk role assignment is intentionally not offered because Super Admin grants full access. Permission matrix columns come from database action names and supports multiple permission codes per module/action; only registered permissions appear. Select all/clear all change local selection until the existing confirmed save; settings edit/view dependency remains server-enforced. No schema, role write, permission grant, session or authorization changes. Future modules still require registered permissions and server-side policies. HTTP regression tests added; actual browser interaction pending batch 09.
+
+## Batch 08
+Read-only audit log has parameterized username and inclusive IST calendar date range filters (converted to UTC half-open boundaries), existing actor ID/outcome/module filters, module dropdown populated from existing audit records, outcome indicators and empty state. UTC remains stored unchanged and exposed in timestamp tooltip/machine-readable time; IST is a fixed India business display choice, not a user-configurable timezone. Keyset pagination retains filters with 10/25/50/100 rows (default 100), older and newest links, and current-page count rather than expensive total count. Dashboard remains explicitly UTC. No new schema, libraries or changes to write/audit authorization; Super Admin only. Existing audit coverage, privacy and access checks remain. HTTP tests added for filters, invalid dates, cursor paging and local time markup; browser acceptance pending batch 09.
