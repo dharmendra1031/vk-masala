@@ -88,7 +88,8 @@ with sync_playwright() as pw:
     assert page.locator("#Address").input_value().endswith("\n")
     # Native upload stays accessible, keeps the existing validation and previews locally.
     upload=page.locator("#logoFile")
-    expect(upload).to_have_attribute("aria-describedby","logo-help")
+    expect(upload).to_have_attribute("aria-describedby",re.compile(r"(?:^|\s)logo-help(?:\s|$)"))
+    expect(upload).to_have_attribute("aria-describedby",re.compile(r"(?:^|\s)validation-logoFile(?:\s|$)"))
     upload.set_input_files({"name":"preview.png","mimeType":"image/png","buffer":base64.b64decode("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jP1sAAAAASUVORK5CYII=")})
     expect(page.locator("#logo-preview")).to_be_visible()
     expect(page.locator("#logo-preview")).to_have_attribute("src",re.compile("^blob:"))
