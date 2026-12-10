@@ -51,7 +51,7 @@ a { color: var(--accent); text-underline-offset: 3px; }
 .topbar { min-height: 64px; background: var(--surface); border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 24px; }
 .workspace-label { font-weight: 650; }
 .preview-label { color: var(--warning); font-size: 12px; font-weight: 600; text-align: right; }
-.content { flex: 1; width: 100%; max-width: none; padding: 20px 24px; margin: 0 auto; }
+.content { flex: 1; width: 100%; max-width: none; padding: 20px 24px; margin: 0 auto; scroll-margin-top: 80px; }
 .page-heading { margin-bottom: 16px; }
 .eyebrow { font-size: 12px; color: var(--muted); margin: 0 0 8px; }
 h1 { font-size: 24px; line-height: 1.25; font-weight: 700; margin: 0 0 8px; }
@@ -84,12 +84,12 @@ input[type=checkbox], input[type=radio] { accent-color: var(--accent); width: 18
     background: #f1f5f9; color: var(--muted);
 }
 :where(input, select, textarea).input-validation-error, :where(input, select, textarea)[aria-invalid=true] { border-color: var(--danger); }
-.field-validation-error { color: var(--danger); font-size: 12px; }
+.field-validation-error { color: var(--danger); font-size: 12px; display: block; margin-top: 5px; }
 .field-validation-valid, .form-errors.validation-summary-valid { display: none; }
 .company-logo { display: block; max-width: 160px; max-height: 100px; object-fit: contain; margin: 8px 0; }
 .form-errors { color: var(--danger); margin-bottom: var(--space); }
 .form-errors ul { margin: 0; padding-left: 20px; }
-.form-success { padding: 6px 12px; margin: 0 0 12px; border: 1px solid #86c69d; color: #166534; background: #f0fdf4; border-radius: var(--radius); }
+.form-success { padding: 6px 12px; margin: 0 0 12px; border: 1px solid #86c69d; color: #166534; background: #f0fdf4; border-radius: var(--radius); display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .form-actions { display: flex; justify-content: flex-end; align-items: center; gap: 8px; flex-wrap: wrap; }
 .primary-button, .logout-button, .secondary-button, .danger-button {
     display: inline-flex; align-items: center; justify-content: center; gap: 8px;
@@ -105,7 +105,7 @@ input[type=checkbox], input[type=radio] { accent-color: var(--accent); width: 18
 .danger-button { border: 1px solid var(--danger); background: var(--danger); color: #fff; }
 .danger-button:hover { background: #991b1b; }
 button:disabled, fieldset:disabled button { cursor: not-allowed; opacity: .65; }
-.login-body { min-height: 100vh; display: grid; place-items: center; padding: 20px; }
+.login-body { min-height: 100vh; display: grid; place-items: center; padding: 20px; background: #edf2f8; }
 .login-panel { width: min(100%,400px); padding: 28px; }
 .login-brand { display: flex; align-items: center; gap: 12px; margin-bottom: 22px; font-size: 20px; }
 .login-form .form-grid { grid-template-columns: minmax(0,1fr); }
@@ -113,7 +113,7 @@ button:disabled, fieldset:disabled button { cursor: not-allowed; opacity: .65; }
 .account-actions { display: flex; align-items: center; gap: 10px; font-size: 13px; flex-wrap: wrap; }
 .user-toolbar,.user-search,.user-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .user-toolbar { justify-content: space-between; margin-bottom: var(--space); }
-.user-table-wrap { overflow-x: auto; max-width: 100%; }
+.user-table-wrap { overflow-x: auto; max-width: 100%; border:1px solid var(--border); border-radius:var(--radius); }
 .user-table { width: 100%; border-collapse: collapse; text-align: left; font-size: 14px; }
 .user-table th,.user-table td { padding: 6px 12px; height: 44px; border-bottom: 1px solid var(--border); vertical-align: middle; overflow-wrap: break-word; word-break: normal; }
 .user-table th { background: #f1f5f9; color: var(--muted); font-size: 13px; font-weight: 650; white-space: nowrap; }
@@ -167,7 +167,6 @@ button:disabled, fieldset:disabled button { cursor: not-allowed; opacity: .65; }
 .sidebar-collapsed .brand { justify-content: center; }
 .sidebar-collapsed .brand-copy,.sidebar-collapsed .nav-heading,.sidebar-collapsed .nav-label { display: none; }
 .sidebar-collapsed .sidebar .nav-link,.sidebar-collapsed .sidebar .nav-active { justify-content: center; padding: 8px; }
-.content { scroll-margin-top: 80px; }
 .admin-shell .page-heading .eyebrow { display: none; }
 @media (max-width: 900px) {
     .admin-shell,.admin-shell.sidebar-collapsed { grid-template-columns: minmax(0,1fr); }
@@ -187,16 +186,13 @@ button:disabled, fieldset:disabled button { cursor: not-allowed; opacity: .65; }
 .submit-status::before { content: ""; width: 14px; height: 14px; border: 2px solid var(--border); border-top-color: var(--accent); border-radius: 50%; animation: submit-spin .8s linear infinite; }
 @keyframes submit-spin { to { transform: rotate(360deg); } }
 form[aria-busy=true] :is(button,input)[aria-disabled=true] { opacity: .65; cursor: progress; }
-.form-success { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .feedback-dismiss { font: inherit; font-size: 20px; border: 0; background: transparent; color: inherit; cursor: pointer; padding: 0 8px; min-height: 32px; }
-.field-validation-error { display: block; margin-top: 5px; }
 .error-panel { width: min(100%, 520px); padding: 28px; }
 .error-code { color: var(--danger); font-size: 13px; font-weight: 650; }
 .error-panel .form-actions { margin-top: 24px; justify-content: flex-start; }
 @media (prefers-reduced-motion: reduce) { .submit-status::before { animation: none; } }
 
 /* Batch 04: login and administration dashboard */
-.login-body { background: #edf2f8; }
 .professional-login { width: min(100%,440px); padding: 32px; box-shadow: 0 12px 40px #172b4d12; }
 .login-brand small { display:block; font-size:12px; color:var(--muted); font-weight:400; }
 .professional-login .brand-mark { width:48px;height:48px; }
@@ -239,11 +235,9 @@ form[aria-busy=true] :is(button,input)[aria-disabled=true] { opacity: .65; curso
 .logo-upload-control .muted { font-size:12px; }
 @media(max-width:600px){ .logo-settings { grid-template-columns:minmax(0,1fr); } }
 
-/* Batch 06: compact user administration. Native details keep actions keyboard-accessible. */
+/* Compact user administration and shared direct action buttons. */
 .user-heading { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; }
 .user-filters { display:grid; grid-template-columns:minmax(180px,1.6fr) minmax(110px,1fr) minmax(140px,1fr) 80px auto; align-items:end; gap:10px; margin-bottom:12px; }
-.user-filters>div { min-width:0; }
-.user-filters label { display:block; font-weight:600; margin-bottom:6px; }
 
 .filter-actions,.list-summary,.list-pagination { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
 .list-summary { justify-content:space-between; margin:8px 0; }
@@ -290,7 +284,6 @@ form[aria-busy=true] :is(button,input)[aria-disabled=true] { opacity: .65; curso
 /* Batch 07: role filtering and permission selection */
 .role-filters { display:grid; grid-template-columns:minmax(160px,2fr) minmax(140px,1fr) auto; align-items:end; gap:12px; margin-bottom:16px; }
 .role-filters.permission-filters { grid-template-columns:minmax(160px,1fr) auto; }
-.role-filters label,.selection-toolbar label { display:block; font-weight:600; margin-bottom:6px; }
 
 .selection-toolbar { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; margin-bottom:16px; }
 .selection-toolbar>span { font-weight:600; }
@@ -299,13 +292,12 @@ form[aria-busy=true] :is(button,input)[aria-disabled=true] { opacity: .65; curso
 .role-choice small { display:block; font-size:12px; font-weight:400; }
 .permission-matrix th[scope=row] { text-align:left; font-weight:600; }
 .permission-matrix th:not(:first-child),.permission-matrix td { text-align:center; }
-.permission-choice { display:inline-flex; min-height:32px; align-items:center; gap:6px; justify-content:center; }
-@media(max-width:760px){ .role-filters,.role-filters.permission-filters { grid-template-columns:minmax(0,1fr); } }
+.permission-choice { display:inline-flex; min-width:44px; min-height:44px; align-items:center; gap:6px; justify-content:center; cursor:pointer; }
 
 /* Batch 08: audit log filters and responsive read-only table. */
 .audit-filters { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); align-items:end; gap:12px; margin-bottom:20px; }
-.audit-filters>div { min-width:0; }
-.audit-filters label { display:block; font-weight:600; margin-bottom:6px; }
+.user-filters>div,.audit-filters>div { min-width:0; }
+.user-filters label,.role-filters label,.audit-filters label,.selection-toolbar label { display:block; font-weight:600; margin-bottom:6px; }
 
 .audit-table time { white-space:nowrap; font-variant-numeric:tabular-nums; }
 @media(max-width:1050px){ .audit-filters { grid-template-columns:repeat(2,minmax(0,1fr)); } }
@@ -319,15 +311,13 @@ form[aria-busy=true] :is(button,input)[aria-disabled=true] { opacity: .65; curso
 :where(.user-filters,.role-filters,.audit-filters,.selection-toolbar) :is(input:not([type=hidden]),select) { width:100%; }
 :where(.user-filters,.role-filters,.audit-filters) { gap:10px; padding-bottom:12px; margin-bottom:12px; border-bottom:1px solid var(--border); }
 :where(.user-filters,.role-filters,.audit-filters) label { font-size:13px; }
-.user-table-wrap { border:1px solid var(--border); border-radius:var(--radius); }
 .user-table tbody tr:last-child :is(td,th) { border-bottom:0; }
 .user-table tbody tr:focus-within { background:#f8fafc; }
 .editor-actions { border-top:1px solid var(--border); padding-top:16px; margin-top:20px; }
 .required-hint { font-size:12px; }
 .form-note { border:1px solid var(--border); background:#f8fafc; color:var(--muted); border-radius:var(--radius); padding:12px; margin:12px 0; font-size:13px; }
 .form-errors:not(.validation-summary-valid) { background:#fef2f2; border:1px solid #fecaca; border-radius:var(--radius); padding:12px 16px; }
-.role-choice:has(input:checked) { background:#eff6ff; }
-.role-choice:has(input:checked) { border-color:var(--accent); }
+.role-choice:has(input:checked) { background:#eff6ff; border-color:var(--accent); }
 .role-choice input { flex-shrink:0; }
 .login-brand>span:not(.brand-mark) { min-width:0; overflow-wrap:anywhere; }
 :where(input,select,textarea,button,summary) { scroll-margin-top:90px; }
@@ -350,7 +340,6 @@ form[aria-busy=true] :is(button,input)[aria-disabled=true] { opacity: .65; curso
 .permission-matrix th { white-space:normal; min-width:100px; }
 .permission-matrix th:first-child { min-width:136px; }
 .permission-matrix td:has(input:checked) { background:#eff6ff; }
-.permission-choice { min-width:44px; min-height:44px; cursor:pointer; }
 .permission-choice input { margin:0; flex-shrink:0; }
 .user-table .activity-status { white-space: nowrap; }
 .user-table td a { overflow-wrap: normal; }

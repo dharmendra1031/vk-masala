@@ -63,3 +63,6 @@ Replaces the previous floating row action menu with native icon + text links and
 
 ## Solid action button palette
 Use solid blue for edit, violet for permissions, dark amber for reset, green for activate and red for destructive actions. Neutral actions use slate. White labels and icons retain at least 4.5:1 contrast; hover darkens the background. Shared sizes, markup, authorization and confirmation behavior remain unchanged. No gradient or shadow. The existing design-system and browser tests check contrast and computed colors.
+
+## Final visual review and CSS maintenance
+The successful d1ff4bc run 48533430456 artifact 16400501805 was downloaded and visually reviewed using desktop (1440), tablet (768) and mobile (390) screenshot overviews. Solid action colors, shared shell and forms are visible. Wide tables intentionally scroll horizontally; mobile reset button text wraps. These are CI screenshots, not physical-device acceptance. Consolidated repeated base selectors and duplicate responsive rule without changing palette, dimensions or business behavior. Filter persistence after mutation remains open; no new feature or schema change.
