@@ -30,7 +30,7 @@
         <div><label for="pageSize">Rows</label><select id="pageSize" name="pageSize">
             @foreach(var size in new[]{10,25,50,100}){<option value="@size" selected="@(pageSize==size)">@size</option>}
         </select></div>
-        <div class="filter-actions"><button class="primary-button" type="submit">Filter</button><a class="secondary-button" href="/admin/audit">Clear</a></div>
+        <div class="filter-actions"><button class="primary-button with-icon icon-filter" type="submit">Filter</button><a class="secondary-button with-icon icon-clear" href="/admin/audit">Clear</a></div>
     </form>
     <div class="list-summary"><strong data-audit-count="@Model.Count">@Model.Count entries shown</strong><span class="muted">Newest first · Read-only</span></div>
     <div class="user-table-wrap" role="region" aria-label="Audit records" tabindex="0"><table class="user-table audit-table">

@@ -23,7 +23,7 @@
                 <div><label asp-for="Username">Username</label><input asp-for="Username" data-entry-focus autocomplete="username" maxlength="80" required /><span asp-validation-for="Username"></span></div>
                 <div><label asp-for="Password">Password</label><div class="password-control"><input asp-for="Password" type="password" autocomplete="current-password" maxlength="128" required /><button type="button" class="password-toggle" data-password-toggle="Password" aria-controls="Password" aria-pressed="false" hidden>Show</button></div><span asp-validation-for="Password"></span></div>
             </div>
-            <button class="primary-button" type="submit">Sign in</button>
+            <button class="primary-button with-icon icon-login" type="submit">Sign in</button>
         </form>
         <p class="login-security">Authorized personnel only</p>
     </main>

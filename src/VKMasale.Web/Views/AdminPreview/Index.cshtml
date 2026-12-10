@@ -47,14 +47,14 @@
     <section class="panel" aria-labelledby="quick-title">
         <h2 id="quick-title">Quick actions</h2>
         <div class="quick-actions">
-            @if(isAdmin){<a class="primary-button" href="/admin/users/create">Add new user</a>}
-            @if(canSettings){<a class="secondary-button" href="/admin/settings">Company settings</a>}
-            @if(canUsers){<a class="secondary-button" href="/admin/users">User management</a>}
-            @if(canRoles){<a class="secondary-button" href="/admin/roles">Role management</a>}
+            @if(isAdmin){<a class="primary-button with-icon icon-plus" href="/admin/users/create">Add new user</a>}
+            @if(canSettings){<a class="secondary-button with-icon icon-edit" href="/admin/settings">Company settings</a>}
+            @if(canUsers){<a class="secondary-button with-icon icon-eye" href="/admin/users">User management</a>}
+            @if(canRoles){<a class="secondary-button with-icon icon-shield" href="/admin/roles">Role management</a>}
             @if(isAdmin)
             {
-                <a class="secondary-button" href="/admin/permissions">Configure permissions</a>
-                <a class="secondary-button" href="/admin/audit">Audit log</a>
+                <a class="secondary-button with-icon icon-shield" href="/admin/permissions">Configure permissions</a>
+                <a class="secondary-button with-icon icon-eye" href="/admin/audit">Audit log</a>
             }
             @if(!isAdmin&&!canSettings&&!canUsers&&!canRoles){<p class="muted">No additional modules assigned. Contact your administrator for access.</p>}
         </div>

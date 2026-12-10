@@ -98,6 +98,8 @@ input[type=checkbox], input[type=radio] { accent-color: var(--accent); width: 18
 }
 .primary-button { border: 1px solid var(--accent); background: var(--accent); color: #fff; }
 .primary-button:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
+.primary-button.save-button { background:var(--success); border-color:var(--success); }
+.primary-button.save-button:hover { background:#166534; border-color:#166534; }
 .logout-button, .secondary-button { border: 1px solid var(--control-border); background: var(--surface); color: var(--text); }
 .logout-button:hover, .secondary-button:hover { background: #f1f5f9; }
 .danger-button { border: 1px solid var(--danger); background: var(--danger); color: #fff; }

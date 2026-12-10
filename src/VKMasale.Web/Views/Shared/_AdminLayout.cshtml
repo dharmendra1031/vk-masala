@@ -71,7 +71,7 @@
                     </summary>
                     <div class="profile-panel">
                         <strong>@displayName</strong><p class="muted">@(isAdmin?"Super Admin":"Staff")</p>
-                        <form method="post" action="/admin/logout">@Html.AntiForgeryToken()<button class="logout-button" type="submit">Sign out</button></form>
+                        <form method="post" action="/admin/logout">@Html.AntiForgeryToken()<button class="logout-button with-icon icon-logout" type="submit">Sign out</button></form>
                     </div>
                 </details>
             </header>
