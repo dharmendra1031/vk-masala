@@ -2,16 +2,17 @@
 @{
     Layout="_AdminLayout";
     ViewData["Title"]="Users";
+    ViewData["DetailTitle"]="Reset password";
 }
 <div class="page-heading"><p class="eyebrow">Administration / Users</p><h1>Reset password</h1><p class="muted">@Model.DisplayName (@Model.Username)</p></div>
 <section class="panel user-editor-panel">
-    <form method="post" action="/admin/users/@Model.Id/reset" data-confirm="Reset this password and revoke the existing session?">
+    <form method="post" action="/admin/users/@Model.Id/reset" data-entry-flow="focus" data-confirm="Reset this password and revoke the existing session?">
         @Html.AntiForgeryToken()
         <div class="form-grid">
-            <div><label for="password">New password *</label><div class="password-control"><input id="password" name="password" type="password" required minlength="12" maxlength="128" autocomplete="new-password" /><button type="button" class="password-toggle" data-password-toggle="password" aria-controls="password" aria-pressed="false" hidden>Show</button></div><p class="muted">Minimum 12 characters.</p></div>
-            <div><label for="confirmPassword">Confirm password *</label><div class="password-control"><input id="confirmPassword" name="confirmPassword" type="password" required minlength="12" maxlength="128" autocomplete="new-password" /><button type="button" class="password-toggle" data-password-toggle="confirmPassword" aria-controls="confirmPassword" aria-pressed="false" hidden>Show</button></div>@Html.ValidationMessage("confirmPassword")</div>
+            <div><label for="password">New password *</label><div class="password-control"><input id="password" name="password" data-entry-focus type="password" required minlength="12" maxlength="128" autocomplete="new-password" /><button type="button" class="password-toggle" data-password-toggle="password" aria-controls="password" aria-pressed="false" hidden>Show</button></div><p class="muted">Minimum 12 characters.</p></div>
+            <div><label for="confirmPassword">Confirm password *</label><div class="password-control"><input id="confirmPassword" name="confirmPassword" data-match-password="password" type="password" required minlength="12" maxlength="128" autocomplete="new-password" /><button type="button" class="password-toggle" data-password-toggle="confirmPassword" aria-controls="confirmPassword" aria-pressed="false" hidden>Show</button></div>@Html.ValidationMessage("confirmPassword")<span class="field-validation-error" data-password-mismatch hidden>Passwords do not match.</span></div>
         </div>
-        <p class="muted">This resets the lockout and revokes the user's existing session.</p>
-        <div class="form-actions user-actions"><a class="logout-button" href="/admin/users">Cancel</a><button type="submit" class="primary-button">Reset password</button></div>
+        <p class="form-note">This resets the lockout and revokes the user's existing session.</p>
+        <div class="form-actions editor-actions"><a class="secondary-button" href="/admin/users">Cancel</a><button type="submit" class="primary-button">Reset password</button></div>
     </form>
 </section>

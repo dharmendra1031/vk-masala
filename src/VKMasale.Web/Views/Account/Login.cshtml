@@ -12,15 +12,15 @@
     <script src="/js/admin.js" defer></script>
 </head>
 <body class="login-body">
-    <main class="panel login-panel professional-login">
+    <main class="panel login-panel professional-login" tabindex="-1">
         <div class="login-brand">@await Html.PartialAsync("_BrandMark",brand)<span><strong>@brand.Name</strong><small>Business ERP · Administration</small></span></div>
         <h1>Admin login</h1>
         <p class="muted">Sign in with your authorized account.</p>
-        <form method="post" action="/admin/login" class="login-form">
+        <form method="post" action="/admin/login" class="login-form" data-entry-flow="submit">
             @Html.AntiForgeryToken()
             <div asp-validation-summary="All" class="form-errors" role="alert"></div>
             <div class="form-grid">
-                <div><label asp-for="Username">Username</label><input asp-for="Username" autocomplete="username" maxlength="80" required /><span asp-validation-for="Username"></span></div>
+                <div><label asp-for="Username">Username</label><input asp-for="Username" data-entry-focus autocomplete="username" maxlength="80" required /><span asp-validation-for="Username"></span></div>
                 <div><label asp-for="Password">Password</label><div class="password-control"><input asp-for="Password" type="password" autocomplete="current-password" maxlength="128" required /><button type="button" class="password-toggle" data-password-toggle="Password" aria-controls="Password" aria-pressed="false" hidden>Show</button></div><span asp-validation-for="Password"></span></div>
             </div>
             <button class="primary-button" type="submit">Sign in</button>

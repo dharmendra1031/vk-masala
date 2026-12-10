@@ -13,15 +13,15 @@
 @if(TempData["Saved"] is string message){<p class="form-success" role="status">@message</p>}
 <section class="panel">
     <form method="get" action="/admin/users" class="user-filters">
-        <div><label for="search">Search users</label><input id="search" name="search" value="@Model.Search" maxlength="150" placeholder="Name or username" /></div>
+        <div><label for="search">Search users</label><input id="search" data-entry-focus name="search" value="@Model.Search" maxlength="150" placeholder="Name or username" /></div>
         <div><label for="status">Status</label><select id="status" name="status"><option value="">All statuses</option><option value="active" selected="@(Model.Status=="active")">Active</option><option value="inactive" selected="@(Model.Status=="inactive")">Inactive</option></select></div>
         <div><label for="roleId">Role</label><select id="roleId" name="roleId"><option value="">All internal roles</option>@foreach(var role in Model.Roles){<option value="@role.Id" selected="@(Model.RoleId==role.Id)">@(role.Name=="SuperAdmin"?"Super Admin":role.Name)</option>}</select></div>
         <div><label for="pageSize">Rows</label><select id="pageSize" name="pageSize">@foreach(var size in new[]{10,25,50}){<option value="@size" selected="@(Model.PageSize==size)">@size</option>}</select></div>
         <div class="filter-actions"><button type="submit" class="primary-button">Search</button><a href="/admin/users" class="secondary-button">Clear</a></div>
     </form>
     <div class="list-summary"><strong data-user-total="@Model.Total">@Model.Total matching users</strong><span class="muted">Page @Model.PageNumber of @pages</span></div>
-    <div class="user-table-wrap"><table class="user-table">
-        <thead><tr><th>Name</th><th>Username</th><th>Roles</th><th>Status</th><th>Last login (UTC)</th>@if(isAdmin){<th>Actions</th>}</tr></thead>
+    <div class="user-table-wrap" role="region" aria-label="User accounts" tabindex="0"><table class="user-table">
+        <thead><tr><th scope="col">Name</th><th scope="col">Username</th><th scope="col">Roles</th><th scope="col">Status</th><th scope="col">Last login (UTC)</th>@if(isAdmin){<th scope="col">Actions</th>}</tr></thead>
         <tbody>
         @foreach(var user in Model.Items)
         {

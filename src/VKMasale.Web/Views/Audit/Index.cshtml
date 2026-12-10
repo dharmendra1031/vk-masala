@@ -17,7 +17,7 @@
     <form method="get" action="/admin/audit" class="audit-filters">
         <div><label for="fromDate">From date (IST)</label><input type="date" id="fromDate" name="fromDate" value="@fromDate" /></div>
         <div><label for="toDate">To date (IST)</label><input type="date" id="toDate" name="toDate" value="@toDate" /></div>
-        <div><label for="username">Username</label><input id="username" name="username" value="@username" maxlength="150" placeholder="Search username" /></div>
+        <div><label for="username">Username</label><input id="username" data-entry-focus name="username" value="@username" maxlength="150" placeholder="Search username" /></div>
         <div><label for="module">Module</label>
         <select id="module" name="module"><option value="">All modules</option>
             @foreach(var m in modules){<option value="@m" selected="@(selectedModule==m)">@m</option>}
@@ -33,8 +33,8 @@
         <div class="filter-actions"><button class="primary-button" type="submit">Filter</button><a class="secondary-button" href="/admin/audit">Clear</a></div>
     </form>
     <div class="list-summary"><strong data-audit-count="@Model.Count">@Model.Count entries shown</strong><span class="muted">Newest first · Read-only</span></div>
-    <div class="user-table-wrap"><table class="user-table audit-table">
-        <thead><tr><th>Time (IST)</th><th>Actor</th><th>Module</th><th>Action</th><th>Target ID</th><th>Outcome</th></tr></thead>
+    <div class="user-table-wrap" role="region" aria-label="Audit records" tabindex="0"><table class="user-table audit-table">
+        <thead><tr><th scope="col">Time (IST)</th><th scope="col">Actor</th><th scope="col">Module</th><th scope="col">Action</th><th scope="col">Target ID</th><th scope="col">Outcome</th></tr></thead>
         <tbody>
         @foreach(var row in Model)
         {

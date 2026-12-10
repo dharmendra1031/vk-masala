@@ -7,11 +7,11 @@
 <section class="panel">
     <p class="muted">Super Admin has all available permissions and exclusive security administration rights. External roles are not configurable here.</p>
     <form method="get" action="/admin/permissions" class="role-filters permission-filters">
-        <div><label for="permission-search">Search roles</label><input id="permission-search" name="search" maxlength="80" value="@ViewData["Search"]" placeholder="Role name" /></div>
+        <div><label for="permission-search">Search roles</label><input id="permission-search" data-entry-focus name="search" maxlength="80" value="@ViewData["Search"]" placeholder="Role name" /></div>
         <div class="filter-actions"><button type="submit" class="primary-button">Search</button><a href="/admin/permissions" class="secondary-button">Clear</a></div>
     </form>
     <div class="list-summary"><strong data-role-total="@Model.Count">@Model.Count configurable roles</strong></div>
-    <div class="user-table-wrap"><table class="user-table"><thead><tr><th>Role</th><th>Users</th><th>Granted permissions</th><th>Actions</th></tr></thead><tbody>
+    <div class="user-table-wrap" role="region" aria-label="Configurable roles" tabindex="0"><table class="user-table"><thead><tr><th scope="col">Role</th><th scope="col">Users</th><th scope="col">Granted permissions</th><th scope="col">Actions</th></tr></thead><tbody>
         @foreach(var role in Model)
         {
             <tr><td>@role.Name</td><td>@role.UserCount</td><td data-grant-count="@role.PermissionCount">@role.PermissionCount</td><td><a href="/admin/permissions/@role.Id">Configure permissions</a></td></tr>

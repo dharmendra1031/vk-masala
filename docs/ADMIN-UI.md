@@ -11,8 +11,8 @@ Existing MVC/Razor and one shared admin.css. No frontend framework, additional d
 | 05 | Company settings | PASS (48489098547) |
 | 06 | User management | PASS (48489949242) |
 | 07 | Roles and permissions | PASS (48491384506) |
-| 08 | Audit log | Pending CI |
-| 09 | Browser and regression acceptance | Pending |
+| 08 | Audit log | PASS (48493152170) |
+| 09 | Forms/lists UX and browser acceptance | Pending CI |
 
 ## Batch 01 design tokens
 Navy #172b4d, primary blue #2563eb, spice accent #b45309, surface #ffffff, background #f8fafc, text #0f172a, muted #475569, success #15803d, danger #b91c1c, warning #92400e. Light only. The spice accent is provisional pending official brand assets. System font stack with Devanagari fallback, 14px body, 24px H1, 18px H2, 40px minimum control height, 48px nominal table rows, 240px sidebar, 6–8px radius, 16px spacing. Unified inputs, dropdowns, buttons, checkbox/radio controls, focus, disabled/invalid states and table styling. Actual icon integration and responsive navigation belong to batch 02; feedback behaviors to batch 03; screen-specific changes and translations remain later work. No new JS in batch 01.
@@ -39,3 +39,6 @@ Role list has name and internal/external filters; permission role list has searc
 
 ## Batch 08
 Read-only audit log has parameterized username and inclusive IST calendar date range filters (converted to UTC half-open boundaries), existing actor ID/outcome/module filters, module dropdown populated from existing audit records, outcome indicators and empty state. UTC remains stored unchanged and exposed in timestamp tooltip/machine-readable time; IST is a fixed India business display choice, not a user-configurable timezone. Keyset pagination retains filters with 10/25/50/100 rows (default 100), older and newest links, and current-page count rather than expensive total count. Dashboard remains explicitly UTC. No new schema, libraries or changes to write/audit authorization; Super Admin only. Existing audit coverage, privacy and access checks remain. HTTP tests added for filters, invalid dates, cursor paging and local time markup; browser acceptance pending batch 09.
+
+## Batch 09A — keyboard-first administration
+Source review identified inconsistent form controls, generic subpage breadcrumbs, missing initial focus and Enter navigation, and row disclosure behavior. Existing Razor/CSS/JS now support explicit desktop first-field/search focus, invalid-field focus, Enter-to-next field in opted-in editors, login submission on final field, and safe focus on Save in other forms. Native textarea/select/file/checkbox interaction, mobile soft-keyboard behavior, server validation, CSRF and dangerous-action confirmations are preserved. Immediate password matching and Escape on row disclosures added. Shared filter CSS, editor action bars and keyboard-scrollable table regions standardized. Chromium acceptance is test-only, using temporary synthetic CI data; screenshots and results must be reviewed before calling administration complete. No new business module, route or database change. New UI patterns should be reused in future modules, not copied per page.

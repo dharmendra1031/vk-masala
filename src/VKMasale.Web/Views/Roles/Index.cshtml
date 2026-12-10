@@ -9,7 +9,7 @@
 {
 <section class="panel settings-panel">
     <h2>Add internal role</h2>
-    <form method="post" action="/admin/roles/save" class="user-search">
+    <form method="post" action="/admin/roles/save" class="user-search" data-entry-flow="focus">
         @Html.AntiForgeryToken()
         <input type="hidden" name="id" value="0" />
         <label for="new-role">Role name</label><input id="new-role" name="name" required minlength="2" maxlength="80" />
@@ -19,13 +19,13 @@
 }
 <section class="panel">
     <form method="get" action="/admin/roles" class="role-filters">
-        <div><label for="role-search">Search roles</label><input id="role-search" name="search" maxlength="80" value="@ViewData["Search"]" placeholder="Role name" /></div>
+        <div><label for="role-search">Search roles</label><input id="role-search" data-entry-focus name="search" maxlength="80" value="@ViewData["Search"]" placeholder="Role name" /></div>
         <div><label for="role-type">Account type</label><select id="role-type" name="type"><option value="">All types</option><option value="internal" selected="@((string?)ViewData["Type"]=="internal")">Internal staff</option><option value="external" selected="@((string?)ViewData["Type"]=="external")">External account</option></select></div>
         <div class="filter-actions"><button type="submit" class="primary-button">Search</button><a class="secondary-button" href="/admin/roles">Clear</a></div>
     </form>
     <div class="list-summary"><strong data-role-total="@Model.Count">@Model.Count matching roles</strong></div>
-    <div class="user-table-wrap"><table class="user-table">
-        <thead><tr><th>Role</th><th>Account type</th><th>Users</th><th>Role type</th><th>Actions</th></tr></thead>
+    <div class="user-table-wrap" role="region" aria-label="Roles" tabindex="0"><table class="user-table">
+        <thead><tr><th scope="col">Role</th><th scope="col">Account type</th><th scope="col">Users</th><th scope="col">Role type</th><th scope="col">Actions</th></tr></thead>
         <tbody>
         @foreach(var role in Model)
         {

@@ -20,4 +20,7 @@ python3 tests/users-smoke.py
 python3 tests/roles-smoke.py
 python3 tests/permissions-smoke.py
 python3 tests/audit-smoke.py
+if [ -n "${VK_BROWSER_PYTHON:-}" ]; then
+  "$VK_BROWSER_PYTHON" tests/admin-browser-smoke.py
+fi
 python3 tests/auth-smoke.py

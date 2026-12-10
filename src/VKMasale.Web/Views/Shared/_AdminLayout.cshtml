@@ -2,6 +2,7 @@
 @{
     var brand = await Branding.ReadAsync(Context.RequestAborted);
     var pageTitle = ViewData["Title"] as string ?? "Dashboard";
+    var detailTitle = ViewData["DetailTitle"] as string;
     var isAdmin = User.IsInRole("SuperAdmin");
     var canSettings = VKMasale.Web.PermissionAccess.Can(User,"settings.view");
     var canUsers = VKMasale.Web.PermissionAccess.Can(User,"users.view");
@@ -22,7 +23,7 @@
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>@pageTitle | @brand.Name</title>
+    <title>@(detailTitle??pageTitle) | @brand.Name</title>
     <link rel="stylesheet" href="/css/admin.css" />
     <script src="/js/admin.js" defer></script>
 </head>
@@ -55,8 +56,8 @@
                         @if(pageTitle!="Dashboard")
                         {
                             <a href="/admin/preview">Dashboard</a><span aria-hidden="true">/</span>
-                            @if(active.Url is not null && Context.Request.Path.Value!=active.Url)
-                            {<a href="@active.Url">@pageTitle</a><span aria-hidden="true">/</span><span aria-current="page">Details</span>}
+                            @if(active.Url is not null && !string.IsNullOrEmpty(detailTitle))
+                            {<a href="@active.Url">@pageTitle</a><span aria-hidden="true">/</span><span aria-current="page">@detailTitle</span>}
                             else {<span aria-current="page">@pageTitle</span>}
                         }
                         else {<span aria-current="page">Dashboard</span>}

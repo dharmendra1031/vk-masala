@@ -31,7 +31,7 @@
         render();
     });
     document.addEventListener("keydown", event => {
-        if (event.key !== "Escape") return;
+        if (event.key !== "Escape" || document.querySelector("dialog[open]")) return;
         if (profile?.open) {
             profile.open = false;
             profile.querySelector("summary")?.focus();
@@ -221,4 +221,72 @@ document.querySelectorAll("[data-selection-tools]").forEach(toolbar=>{
     search?.addEventListener("keydown",event=>{if(event.key==="Enter")event.preventDefault();});
     window.addEventListener("pageshow",update);
     update();
+});
+
+/* Fast, opt-in keyboard data entry. Preserve native textarea, select, checkbox and file input behavior. */
+(() => {
+    const usable=el=>el instanceof HTMLElement && !el.matches(":disabled,[readonly],[type=hidden]") &&
+        !el.closest("[hidden]") && el.getClientRects().length>0;
+    const fields=form=>Array.from(form.elements).filter(el=>usable(el)&&
+        el.matches("input:not([type=button]):not([type=submit]):not([type=reset]):not([type=image]),select,textarea"));
+    const submit=form=>Array.from(form.elements).find(el=>usable(el)&&el.matches('button[type=submit],input[type=submit]'));
+    document.querySelectorAll("[data-match-password]").forEach(confirm=>{
+        const first=document.getElementById(confirm.dataset.matchPassword);
+        if(!first)return;
+        const message=confirm.closest(".form-grid")?.querySelector("[data-password-mismatch]");
+        const validate=()=>{
+            const mismatch=confirm.value.length>0&&confirm.value!==first.value;
+            confirm.setCustomValidity(mismatch?"Passwords do not match.":"");
+            if(message)message.hidden=!mismatch;
+        };
+        first.addEventListener("input",validate);
+        confirm.addEventListener("input",validate);
+        window.addEventListener("pageshow",validate);
+        validate();
+    });
+    document.addEventListener("keydown",event=>{
+        if(event.key!=="Enter"||event.defaultPrevented||event.isComposing||event.ctrlKey||event.altKey||event.metaKey||event.shiftKey||document.querySelector("dialog[open]"))return;
+        const target=event.target;
+        const form=target.form;
+        if(!form?.dataset.entryFlow)return;
+        if(event.repeat && target.matches('button[type=submit],input[type=submit]')){event.preventDefault();return;}
+        if(!target.matches('input:is([type=text],[type=password],[type=email],[type=tel],[type=number],[type=search],:not([type]))')||!usable(target))return;
+        event.preventDefault();
+        if(event.repeat||form.hasAttribute("aria-busy")||!target.reportValidity())return;
+        const all=fields(form);
+        const next=all[all.indexOf(target)+1];
+        if(next){next.focus();return;}
+        const save=submit(form);
+        if(!save)return;
+        if(form.dataset.entryFlow==="submit")form.requestSubmit(save);
+        else save.focus();
+    });
+    // Only initial desktop navigation; never force a mobile soft keyboard or steal restored focus.
+    const nav=performance.getEntriesByType("navigation")[0];
+    if(nav?.type!=="back_forward" && window.matchMedia("(hover: hover) and (pointer: fine)").matches &&
+        (document.activeElement===document.body||document.activeElement===document.documentElement)){
+        const invalid=Array.from(document.querySelectorAll("[aria-invalid=true],.input-validation-error")).find(usable);
+        const error=Array.from(document.querySelectorAll(".form-errors:not(.validation-summary-valid)")).find(el=>el.textContent.trim()&&usable(el));
+        const first=Array.from(document.querySelectorAll("[data-entry-focus]")).find(usable);
+        if(invalid)invalid.focus();
+        else if(error){error.tabIndex=-1;error.focus();}
+        else first?.focus({preventScroll:true});
+    }
+})();
+/* Keep row action disclosures predictable without trapping keyboard focus. */
+document.querySelectorAll(".row-actions").forEach(details=>{
+    details.addEventListener("toggle",()=>{
+        if(details.open)document.querySelectorAll(".row-actions[open]").forEach(other=>{if(other!==details)other.open=false;});
+    });
+});
+document.addEventListener("click",event=>{
+    if(document.querySelector("dialog[open]")||event.target.closest("dialog"))return;
+    document.querySelectorAll(".row-actions[open]").forEach(details=>{
+        if(!details.contains(event.target))details.open=false;
+    });
+});
+document.addEventListener("keydown",event=>{
+    if(event.key!=="Escape"||document.querySelector("dialog[open]"))return;
+    const details=document.activeElement?.closest(".row-actions[open]");
+    if(details){details.open=false;details.querySelector("summary")?.focus();}
 });

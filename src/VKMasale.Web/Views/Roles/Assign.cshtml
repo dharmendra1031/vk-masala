@@ -2,13 +2,14 @@
 @{
     Layout="_AdminLayout";
     ViewData["Title"]="Users";
+    ViewData["DetailTitle"]="Assign roles";
 }
 <div class="page-heading"><p class="eyebrow">Administration / Users</p><h1>Assign roles</h1><p class="muted">@Model.User.DisplayName (@Model.User.Username)</p></div>
 <section class="panel">
     <form method="post" action="/admin/roles/assign/@Model.User.Id" data-confirm="Save these role assignments and revoke the existing session?">
         @Html.AntiForgeryToken()
         <div class="selection-toolbar" data-selection-tools hidden>
-            <div><label for="assignment-search">Search internal roles</label><input id="assignment-search" data-role-search placeholder="Role name" /></div>
+            <div><label for="assignment-search">Search internal roles</label><input id="assignment-search" data-entry-focus data-role-search placeholder="Role name" /></div>
             <span role="status" data-selection-count>@Model.Selected.Count of @Model.Roles.Count selected</span>
         </div>
         <p class="muted" data-role-empty hidden>No matching roles. Clear the search to see all roles.</p>
@@ -21,7 +22,7 @@
             </label>
         }
         </div>
-        <p class="muted">Only internal staff roles are available here. Super Admin grants full administrative access. Other roles have basic dashboard access until permissions are configured. Saving revokes existing sessions.</p>
-        <div class="form-actions user-actions"><a href="/admin/users" class="logout-button">Cancel</a><button class="primary-button" type="submit">Save roles</button></div>
+        <p class="form-note">Only internal staff roles are available here. Super Admin grants full administrative access. Other roles have basic dashboard access until permissions are configured. Saving revokes existing sessions.</p>
+        <div class="form-actions editor-actions"><a href="/admin/users" class="secondary-button">Cancel</a><button class="primary-button" type="submit">Save roles</button></div>
     </form>
 </section>

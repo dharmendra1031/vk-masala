@@ -31,6 +31,12 @@ jobs:
         run: bash tests/foundation-smoke.sh
       - name: Admin layout and access checks
         run: bash tests/admin-layout-smoke.sh
+      - name: Install Chromium for UI acceptance
+        run: |
+          python3 -m venv "$RUNNER_TEMP/vk-browser"
+          "$RUNNER_TEMP/vk-browser/bin/python" -m pip install playwright==1.51.0
+          "$RUNNER_TEMP/vk-browser/bin/python" -m playwright install --with-deps chromium
+          echo "VK_BROWSER_PYTHON=$RUNNER_TEMP/vk-browser/bin/python" >> "$GITHUB_ENV"
       - name: Company settings and authentication database and HTTP checks
         env:
           SQL_CONTAINER: ${{ job.services.sql.id }}
@@ -64,3 +70,10 @@ jobs:
           dotnet "$app" --bootstrap-admin
           if dotnet "$app" --bootstrap-admin; then echo "Duplicate bootstrap allowed"; exit 1; fi
           bash tests/settings-smoke.sh
+      - name: Upload UI screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: administration-ui-screenshots
+          path: artifacts/admin-ui/
+          if-no-files-found: ignore
