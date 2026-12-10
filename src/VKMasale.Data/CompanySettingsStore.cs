@@ -26,7 +26,7 @@ public sealed class CompanySettingsStore(SqlConnectionFactory factory)
         }, r.IsDBNull(8) ? null : r.GetFieldValue<byte[]>(8), Optional(9));
     }
 
-    public async Task SaveAsync(CompanySettings model, byte[]? logo, string? logoType, bool removeLogo, CancellationToken ct)
+    public async Task SaveAsync(CompanySettings model, byte[]? logo, string? logoType, bool removeLogo, int actorId, CancellationToken ct)
     {
         await using var connection = factory.CreateConnection();
         await connection.OpenAsync(ct);
@@ -57,6 +57,7 @@ public sealed class CompanySettingsStore(SqlConnectionFactory factory)
         Add("@logo",SqlDbType.VarBinary,-1,logo);
         Add("@logoType",SqlDbType.VarChar,20,logoType);
         await command.ExecuteNonQueryAsync(ct);
+        await AuditLogStore.AppendAsync(connection,tx,actorId,"Settings","Update settings",1,"Success",ct);
         await tx.CommitAsync(ct);
     }
 }

@@ -100,6 +100,7 @@ public sealed partial class UserStore
                 JOIN dbo.UserRoles ur ON ur.UserId=u.Id WHERE ur.RoleId=@id AND u.Id<>@actor;
             """;
         await cmd.ExecuteNonQueryAsync(ct);
+        await AuditLogStore.AppendAsync(db,tx,actor,"Permissions","Update permissions",id,"Success",ct);
         await tx.CommitAsync(ct);
         return RoleWriteResult.Saved;
     }

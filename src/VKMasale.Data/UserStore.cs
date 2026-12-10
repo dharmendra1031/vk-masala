@@ -25,15 +25,16 @@ public sealed partial class UserStore(SqlConnectionFactory factory)
                 DECLARE @id int=CONVERT(int,SCOPE_IDENTITY());
                 INSERT dbo.UserRoles(UserId,RoleId) SELECT @id,Id FROM dbo.Roles WHERE Name=N'SuperAdmin';
                 IF @@ROWCOUNT<>1 THROW 50003,'SuperAdmin role missing.',1;
-                SELECT CAST(1 AS int);
+                SELECT @id;
             END;
             """;
         cmd.Parameters.Add("@name",SqlDbType.NVarChar,80).Value=username;
         cmd.Parameters.Add("@normalized",SqlDbType.NVarChar,80).Value=username.ToUpperInvariant();
         cmd.Parameters.Add("@hash",SqlDbType.NVarChar,512).Value=hash;
-        var result=(int?)await cmd.ExecuteScalarAsync(ct)==1;
+        var result=(int?)await cmd.ExecuteScalarAsync(ct)??0;
+        if(result>0) await AuditLogStore.AppendAsync(db,tx,result,"Authentication","Bootstrap",result,"Success",ct);
         await tx.CommitAsync(ct);
-        return result;
+        return result>0;
     }
 
     public async Task<LoginUser?> LoginAsync(string normalized, Func<LoginUser?,bool> verify, CancellationToken ct)
@@ -63,6 +64,7 @@ public sealed partial class UserStore(SqlConnectionFactory factory)
         var valid=verify(user);
         if(user is null || !user.IsActive || !user.HasInternalRole || user.LockedUntilUtc>now)
         {
+            await AuditLogStore.AppendAsync(db,tx,user?.Id,"Authentication","Login",user?.Id,"Denied",ct);
             await tx.CommitAsync(ct);
             return null;
         }
@@ -75,6 +77,7 @@ public sealed partial class UserStore(SqlConnectionFactory factory)
             cmd.Parameters.Add("@failures",SqlDbType.Int).Value=failures;
             cmd.Parameters.Add("@locked",SqlDbType.DateTime2).Value=failures>=5 ? now.AddMinutes(15) : (object)DBNull.Value;
             await cmd.ExecuteNonQueryAsync(ct);
+            await AuditLogStore.AppendAsync(db,tx,user.Id,"Authentication","Login",user.Id,"Denied",ct);
             await tx.CommitAsync(ct);
             return null;
         }
@@ -83,6 +86,7 @@ public sealed partial class UserStore(SqlConnectionFactory factory)
         cmd.CommandText="UPDATE dbo.Users SET FailedAttempts=0,LockedUntilUtc=NULL,LastLoginUtc=SYSUTCDATETIME(),SecurityStamp=@stamp WHERE Id=@id";
         cmd.Parameters.Add("@stamp",SqlDbType.UniqueIdentifier).Value=stamp;
         await cmd.ExecuteNonQueryAsync(ct);
+        await AuditLogStore.AppendAsync(db,tx,user.Id,"Authentication","Login",user.Id,"Success",ct);
         await tx.CommitAsync(ct);
         return user with { SecurityStamp=stamp };
     }
@@ -106,10 +110,14 @@ public sealed partial class UserStore(SqlConnectionFactory factory)
     {
         await using var db=factory.CreateConnection();
         await db.OpenAsync(ct);
+        await using var tx=(SqlTransaction)await db.BeginTransactionAsync(ct);
         await using var cmd=db.CreateCommand();
+        cmd.Transaction=tx;
         cmd.CommandText="UPDATE dbo.Users SET SecurityStamp=NEWID() WHERE Id=@id AND SecurityStamp=@stamp";
         cmd.Parameters.Add("@id",SqlDbType.Int).Value=id;
         cmd.Parameters.Add("@stamp",SqlDbType.UniqueIdentifier).Value=stamp;
-        await cmd.ExecuteNonQueryAsync(ct);
+        if(await cmd.ExecuteNonQueryAsync(ct)==1)
+            await AuditLogStore.AppendAsync(db,tx,id,"Authentication","Logout",id,"Success",ct);
+        await tx.CommitAsync(ct);
     }
 }

@@ -65,6 +65,7 @@ public sealed partial class UserStore
         cmd.Parameters.Add("@stamp",SqlDbType.UniqueIdentifier).Value=stamp;
         if((int?)await cmd.ExecuteScalarAsync(ct)!=1) return RoleWriteResult.Forbidden;
         cmd.Parameters.Add("@id",SqlDbType.Int).Value=id;
+        var auditAction=roleIds is not null?"Assign roles":id==0?"Create role":"Rename role";
         if(roleIds is null)
         {
             cmd.Parameters.Add("@name",SqlDbType.NVarChar,80).Value=name!;
@@ -77,10 +78,16 @@ public sealed partial class UserStore
             }
             cmd.CommandText="SELECT COUNT(*) FROM dbo.Roles WITH (UPDLOCK,HOLDLOCK) WHERE UPPER(Name)=UPPER(@name) AND Id<>@id";
             if((int?)await cmd.ExecuteScalarAsync(ct)>0) return RoleWriteResult.Duplicate;
-            cmd.CommandText=id==0
-                ?"INSERT dbo.Roles(Name,IsInternal,IsSystem) VALUES(@name,1,0)"
-                :"UPDATE dbo.Roles SET Name=@name WHERE Id=@id AND IsSystem=0";
-            await cmd.ExecuteNonQueryAsync(ct);
+            if(id==0)
+            {
+                cmd.CommandText="INSERT dbo.Roles(Name,IsInternal,IsSystem) VALUES(@name,1,0); SELECT CONVERT(int,SCOPE_IDENTITY());";
+                id=(int)(await cmd.ExecuteScalarAsync(ct))!;
+            }
+            else
+            {
+                cmd.CommandText="UPDATE dbo.Roles SET Name=@name WHERE Id=@id AND IsSystem=0";
+                await cmd.ExecuteNonQueryAsync(ct);
+            }
         }
         else
         {
@@ -105,6 +112,7 @@ public sealed partial class UserStore
                 """;
             await cmd.ExecuteNonQueryAsync(ct);
         }
+        await AuditLogStore.AppendAsync(db,tx,actor,"Roles",auditAction,id,"Success",ct);
         await tx.CommitAsync(ct);
         return RoleWriteResult.Saved;
     }

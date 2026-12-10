@@ -16,6 +16,7 @@ if (!string.IsNullOrWhiteSpace(connectionString))
     builder.Services.AddSingleton(new SqlConnectionFactory(connectionString));
     builder.Services.AddScoped<CompanySettingsStore>();
     builder.Services.AddScoped<UserStore>();
+    builder.Services.AddScoped<AuditLogStore>();
 }
 
 if (checkDatabase)

@@ -74,10 +74,11 @@ public sealed partial class UserStore
                     BEGIN
                         INSERT dbo.Users(Username,NormalizedUsername,DisplayName,PasswordHash,IsActive)
                             VALUES(@name,@normalized,@display,@hash,0);
-                        SELECT 1;
+                        SELECT CONVERT(int,SCOPE_IDENTITY());
                     END;
                     """;
-                if((int?)await cmd.ExecuteScalarAsync(ct)!=1) return UserWriteResult.Duplicate;
+                id=(int?)await cmd.ExecuteScalarAsync(ct)??0;
+                if(id==0) return UserWriteResult.Duplicate;
                 break;
             case "edit":
                 cmd.Parameters.Add("@display",SqlDbType.NVarChar,150).Value=displayName!;
@@ -112,6 +113,9 @@ public sealed partial class UserStore
                 break;
             default: return UserWriteResult.Forbidden;
         }
+        var auditAction=action switch { "create"=>"Create user","edit"=>"Edit user",
+            "status"=>active?"Activate user":"Deactivate user","reset"=>"Reset password",_=>throw new InvalidOperationException() };
+        await AuditLogStore.AppendAsync(db,tx,actorId,"Users",auditAction,id,"Success",ct);
         await tx.CommitAsync(ct);
         return UserWriteResult.Saved;
     }

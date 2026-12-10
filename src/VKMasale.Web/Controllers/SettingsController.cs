@@ -1,3 +1,4 @@
+using System.Security.Claims;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 using VKMasale.Core;
@@ -56,7 +57,7 @@ public sealed class SettingsController( IServiceProvider services, ILogger<Setti
                 SetLogo(saved.Logo,saved.LogoType);
                 return View(model);
             }
-            await store.SaveAsync(model,bytes,type,removeLogo,ct);
+            await store.SaveAsync(model,bytes,type,removeLogo,int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!),ct);
             TempData["Saved"] = "Settings saved successfully.";
             return RedirectToAction(nameof(Index));
         }

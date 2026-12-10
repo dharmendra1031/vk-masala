@@ -1,0 +1,43 @@
+@model List<VKMasale.Data.AuditEntry>
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+@{
+    Layout="_AdminLayout";
+    ViewData["Title"]="Audit log";
+    var selectedModule=ViewData["Module"] as string;
+    var selectedOutcome=ViewData["Outcome"] as string;
+    var selectedActor=ViewData["ActorId"];
+}
+<div class="page-heading"><p class="eyebrow">Administration / Audit log</p><h1>Audit log</h1><p class="muted">Read-only record of important administrative actions. All times are UTC.</p></div>
+<section class="panel">
+    <form method="get" action="/admin/audit" class="user-search">
+        <label for="module">Module</label>
+        <select id="module" name="module">
+            <option value="">All modules</option>
+            @foreach(var m in new[]{"Authentication","Settings","Users","Roles","Permissions"})
+            {<option value="@m" selected="@(selectedModule==m)">@m</option>}
+        </select>
+        <label for="outcome">Outcome</label>
+        <select id="outcome" name="outcome">
+            <option value="">All outcomes</option>
+            @foreach(var o in new[]{"Success","Denied"})
+            {<option value="@o" selected="@(selectedOutcome==o)">@o</option>}
+        </select>
+        <label for="actorId">Actor ID</label><input type="number" min="1" name="actorId" id="actorId" value="@ViewData["ActorId"]" />
+        <button class="primary-button" type="submit">Filter</button>
+        <a href="/admin/audit">Clear</a>
+    </form>
+    <div class="user-table-wrap"><table class="user-table">
+        <thead><tr><th>UTC time</th><th>Actor</th><th>Module</th><th>Action</th><th>Target ID</th><th>Outcome</th></tr></thead>
+        <tbody>
+        @foreach(var row in Model)
+        {
+            <tr data-audit-id="@row.Id"><td>@row.OccurredUtc.ToString("yyyy-MM-dd HH:mm:ss.fff")</td><td>@(row.Username??"Unknown / system") @if(row.ActorUserId.HasValue){<small>(#@row.ActorUserId)</small>}</td><td>@row.ModuleName</td><td>@row.ActionName</td><td>@row.TargetId</td><td>@row.Outcome</td></tr>
+        }
+        @if(Model.Count==0){<tr><td colspan="6">No audit entries found.</td></tr>}
+        </tbody>
+    </table></div>
+    @if(ViewData["NextId"] is long next)
+    {
+        <a asp-controller="Audit" asp-action="Index" asp-route-module="@selectedModule" asp-route-outcome="@selectedOutcome" asp-route-actorId="@selectedActor" asp-route-beforeId="@next">Older entries</a>
+    }
+</section>

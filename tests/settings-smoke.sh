@@ -15,4 +15,5 @@ python3 tests/settings-smoke.py
 python3 tests/users-smoke.py
 python3 tests/roles-smoke.py
 python3 tests/permissions-smoke.py
+python3 tests/audit-smoke.py
 python3 tests/auth-smoke.py
