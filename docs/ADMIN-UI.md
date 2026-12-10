@@ -6,8 +6,8 @@ Existing MVC/Razor and one shared admin.css. No frontend framework, additional d
 |---|---|---|
 | 01 | Common design system | PASS (48486808026) |
 | 02 | Common admin layout | PASS (48487502265) |
-| 03 | Common form and feedback | Pending CI |
-| 04 | Login and dashboard | Pending |
+| 03 | Common form and feedback | PASS (48488161521) |
+| 04 | Login and dashboard | Pending CI |
 | 05 | Company settings | Pending |
 | 06 | User management | Pending |
 | 07 | Roles and permissions | Pending |
@@ -24,3 +24,6 @@ Shared permission-filtered Razor navigation, inline SVG icons, 240px/64px deskto
 
 ## Batch 03 common form feedback
 Normal POST/redirect/GET, no AJAX or new dependency. Shared script adds a submit-event guard and processing status to POST forms (no input values disabled), restores state on pageshow, and confirms account status, password reset, role assignment and permission changes through a native dialog with browser confirm fallback. Success remains server-confirmed inline notification with dismiss control. Server-side field messages added to login, user editor and company settings. HTML admin MVC error results render an encoded error view with original status codes; non-HTML clients retain existing responses. This does not cover all middleware errors, network outages or unhandled exceptions. Client duplicate-submit guard is not backend idempotency. Browser JS, focus and visual verification remain for batch 09. No database, authorization or business rule changes.
+
+## Batch 04
+Login restyled with local show/hide password, existing server validation and feedback; no authentication changes. Dashboard uses SQL aggregate counts only for corresponding view permissions; audit excerpts and security administration actions remain SuperAdmin-only. Existing /admin/preview route preserved. Counts cover current user and role records, not future business KPIs. Latest five audit rows use the existing audit store. UTC shown explicitly. No database schema changes or new dependencies. Official logo, localization and actual browser interaction/visual checks remain pending.

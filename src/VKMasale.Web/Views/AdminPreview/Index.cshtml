@@ -1,24 +1,62 @@
+@model VKMasale.Web.Controllers.AdminDashboard
 @{
     Layout = "_AdminLayout";
     ViewData["Title"] = "Dashboard";
+    var isAdmin=User.IsInRole("SuperAdmin");
+    var canSettings=VKMasale.Web.PermissionAccess.Can(User,"settings.view");
+    var canUsers=VKMasale.Web.PermissionAccess.Can(User,"users.view");
+    var canRoles=VKMasale.Web.PermissionAccess.Can(User,"roles.view");
 }
 <div class="page-heading">
-    <div><p class="eyebrow">Administration / Dashboard</p><h1>Dashboard</h1><p class="muted">Welcome to the VK Masale admin workspace.</p></div>
+    <h1>Administration dashboard</h1>
+    <p class="muted">Welcome, @User.Identity?.Name. Manage your company and authorized modules.</p>
 </div>
-@if(User.IsInRole("SuperAdmin"))
+@if(Model.Counts.TotalUsers.HasValue || Model.Counts.TotalRoles.HasValue)
 {
-<section class="panel" aria-labelledby="foundation-title">
-    <h2 id="foundation-title">Administrative foundation</h2>
-    <p class="muted">The common layout is ready for future administrative modules. No business data is displayed yet.</p>
-    <div class="module-grid">
-        <div class="module"><h3>Company settings</h3><p>Company profile and general configuration</p><a href="/admin/settings">Open settings</a></div>
-        <div class="module"><h3>Authentication</h3><p>Secure access to the administration area</p><span class="status">Secure login enabled</span></div>
-        <div class="module"><h3>User management</h3><p>Manage internal user accounts</p><a href="/admin/users">Open users</a></div>
-        <div class="module"><h3>Roles &amp; permissions</h3><p>Control access to modules and actions</p><a href="/admin/roles">Open roles</a> · <a href="/admin/permissions">Configure permissions</a></div>
-    </div>
-</section>
+    <section class="dashboard-kpis" aria-label="Administration overview">
+        @if(Model.Counts.TotalUsers is long total && Model.Counts.ActiveUsers is long active)
+        {
+            <div class="panel kpi"><span>Total users</span><strong data-kpi="total-users">@total</strong><a href="/admin/users">View users</a></div>
+            <div class="panel kpi"><span>Active users</span><strong data-kpi="active-users">@active</strong><small>Enabled accounts</small></div>
+            <div class="panel kpi"><span>Inactive users</span><strong data-kpi="inactive-users">@(total-active)</strong><small>Disabled accounts</small></div>
+        }
+        @if(Model.Counts.TotalRoles is long roles)
+        {
+            <div class="panel kpi"><span>Total roles</span><strong data-kpi="total-roles">@roles</strong><a href="/admin/roles">View roles</a></div>
+        }
+    </section>
 }
-else
-{
-    <section class="panel"><h2>Staff workspace</h2><p class="muted">Use the navigation to access your assigned modules.</p></section>
-}
+<div class="dashboard-grid @(isAdmin?"":"dashboard-single")">
+    @if(isAdmin)
+    {
+        <section class="panel" aria-labelledby="activity-title">
+            <div class="dashboard-section-heading"><h2 id="activity-title">Recent activities</h2><a href="/admin/audit">View audit log</a></div>
+            <p class="muted">Latest five activities · UTC</p>
+            <div class="user-table-wrap"><table class="user-table">
+                <thead><tr><th>Activity</th><th>User</th><th>Time (UTC)</th><th>Result</th></tr></thead>
+                <tbody>
+                @foreach(var entry in Model.Recent)
+                {
+                    <tr><td><strong>@entry.ActionName</strong><div class="muted">@entry.ModuleName</div></td><td>@(entry.Username??"Unknown / system")</td><td>@entry.OccurredUtc.ToString("dd MMM yyyy HH:mm")</td><td><span class="activity-status @(entry.Outcome=="Success"?"activity-success":"activity-denied")">@entry.Outcome</span></td></tr>
+                }
+                @if(Model.Recent.Count==0){<tr><td colspan="4">No recent activities.</td></tr>}
+                </tbody>
+            </table></div>
+        </section>
+    }
+    <section class="panel" aria-labelledby="quick-title">
+        <h2 id="quick-title">Quick actions</h2>
+        <div class="quick-actions">
+            @if(isAdmin){<a class="primary-button" href="/admin/users/create">Add new user</a>}
+            @if(canSettings){<a class="secondary-button" href="/admin/settings">Company settings</a>}
+            @if(canUsers){<a class="secondary-button" href="/admin/users">User management</a>}
+            @if(canRoles){<a class="secondary-button" href="/admin/roles">Role management</a>}
+            @if(isAdmin)
+            {
+                <a class="secondary-button" href="/admin/permissions">Configure permissions</a>
+                <a class="secondary-button" href="/admin/audit">Audit log</a>
+            }
+            @if(!isAdmin&&!canSettings&&!canUsers&&!canRoles){<p class="muted">No additional modules assigned. Contact your administrator for access.</p>}
+        </div>
+    </section>
+</div>

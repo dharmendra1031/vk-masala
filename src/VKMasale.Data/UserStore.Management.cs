@@ -120,3 +120,27 @@ public sealed partial class UserStore
         return UserWriteResult.Saved;
     }
 }
+
+public sealed record DashboardCounts(long? TotalUsers,long? ActiveUsers,long? TotalRoles);
+
+public sealed partial class UserStore
+{
+    public async Task<DashboardCounts> ReadDashboardCountsAsync(bool includeUsers,bool includeRoles,CancellationToken ct)
+    {
+        await using var db=factory.CreateConnection();
+        await db.OpenAsync(ct);
+        await using var cmd=db.CreateCommand();
+        cmd.CommandText="""
+            SELECT CASE WHEN @users=1 THEN COUNT_BIG(*) END,
+                   CASE WHEN @users=1 THEN COUNT_BIG(CASE WHEN IsActive=1 THEN 1 END) END,
+                   CASE WHEN @roles=1 THEN (SELECT COUNT_BIG(*) FROM dbo.Roles) END
+            FROM dbo.Users
+            """;
+        cmd.Parameters.Add("@users",SqlDbType.Bit).Value=includeUsers;
+        cmd.Parameters.Add("@roles",SqlDbType.Bit).Value=includeRoles;
+        await using var r=await cmd.ExecuteReaderAsync(ct);
+        if(!await r.ReadAsync(ct)) throw new InvalidOperationException("Dashboard counts unavailable.");
+        long? Count(int i)=>r.IsDBNull(i)?null:r.GetInt64(i);
+        return new(Count(0),Count(1),Count(2));
+    }
+}

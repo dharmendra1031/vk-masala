@@ -14,6 +14,7 @@ test "$ready" = 1
 python3 tests/design-system-smoke.py
 python3 tests/admin-shell-smoke.py
 python3 tests/form-feedback-smoke.py
+python3 tests/dashboard-smoke.py
 python3 tests/settings-smoke.py
 python3 tests/users-smoke.py
 python3 tests/roles-smoke.py

@@ -33,6 +33,9 @@ assert "Role saved successfully." in post(a,"/admin/roles/assign/"+uid,{"roleIds
 assert "User saved successfully." in post(a,"/admin/users/"+uid+"/status",{"active":"true","__RequestVerificationToken":t})
 s=client()
 assert "Admin navigation" in login(s,"test_employee","NewEmployee!2026")
+p=get(s,"/admin/preview")
+assert 'data-kpi="total-users"' in p and 'data-kpi="total-roles"' in p
+assert "Recent activities" not in p and 'href="/admin/users/create"' not in p
 p=get(s,"/admin/settings")
 assert "Read-only access" in p and "Save settings</button>" not in p
 st=token(p)

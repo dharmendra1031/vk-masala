@@ -135,3 +135,16 @@
         if (message.classList.contains("field-validation-error")) field.setAttribute("aria-invalid","true");
     });
 })();
+
+/* Password visibility is local to the current input; nothing is stored. */
+document.querySelectorAll("[data-password-toggle]").forEach(button => {
+    const input=document.getElementById(button.dataset.passwordToggle);
+    if (!(input instanceof HTMLInputElement)) return;
+    button.hidden=false;
+    button.addEventListener("click",()=>{
+        const visible=input.type==="password";
+        input.type=visible?"text":"password";
+        button.textContent=visible?"Hide":"Show";
+        button.setAttribute("aria-pressed",String(visible));
+    });
+});
